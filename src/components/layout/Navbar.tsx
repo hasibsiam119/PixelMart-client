@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { motion } from "motion/react"
 
 import { Logo } from "@/components/layout/Logo"
+import { MobileNav } from "@/components/layout/MobileNav"
 import { NavbarAuth } from "@/components/layout/NavbarAuth"
 import { isActivePath, mainNavItems } from "@/config/navigation"
 import { cn } from "@/lib/utils"
@@ -74,6 +75,9 @@ export function Navbar() {
         <div className="hidden md:flex">
           <NavbarAuth />
         </div>
+
+        {/* Hamburger + drawer (below md) */}
+        <MobileNav />
       </div>
     </header>
   )

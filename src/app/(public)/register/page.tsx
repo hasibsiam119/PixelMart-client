@@ -1,11 +1,17 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
-import { PlaceholderPage } from "@/components/shared/PlaceholderPage"
+import { AuthLoading } from "@/components/auth/AuthCard"
+import { RegisterForm } from "@/components/auth/RegisterForm"
 
 export const metadata: Metadata = {
   title: "Register",
 }
 
 export default function RegisterPage() {
-  return <PlaceholderPage title="Register" />
+  return (
+    <Suspense fallback={<AuthLoading />}>
+      <RegisterForm />
+    </Suspense>
+  )
 }

@@ -15,7 +15,7 @@ type ImgbbResponse = {
 }
 
 export async function POST(request: Request) {
-  const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY
+  const apiKey = process.env.IMGBB_API_KEY
 
   if (!apiKey) {
     return NextResponse.json(
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
 
     const imgbbForm = new FormData()
     imgbbForm.append("image", imageBase64)
-    imgbbForm.append("name", `pizzahub-profile-${Date.now()}`)
+    imgbbForm.append("name", `pixelmart-profile-${Date.now()}`)
 
     const response = await fetch(
       `https://api.imgbb.com/1/upload?key=${encodeURIComponent(apiKey)}`,

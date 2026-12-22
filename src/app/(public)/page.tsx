@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/shared/PlaceholderPage"
+import { Hero } from "@/components/home/Hero"
 
 export default function HomePage() {
-  return <PlaceholderPage title="PixelMart home coming soon" />
+  return <Hero />
 }

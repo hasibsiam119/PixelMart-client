@@ -2,16 +2,9 @@
 
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { motion, useReducedMotion } from "motion/react"
-import {
-  ChevronDown,
-  House,
-  LogOut,
-  Menu,
-  UserRound,
-} from "lucide-react"
-import { toast } from "sonner"
+import { House, Menu } from "lucide-react"
 
 import {
   getActiveNavHref,
@@ -21,15 +14,8 @@ import {
   type NavItem,
 } from "@/components/dashboard/navConfig"
 import { Logo } from "@/components/layout/Logo"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { UserMenu } from "@/components/shared/UserMenu"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import {
   Sheet,
   SheetContent,
@@ -38,14 +24,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
-
-type SessionUser = {
-  name?: string | null
-  email?: string | null
-  image?: string | null
-}
 
 type SidebarContentProps = {
   role: DashboardRole
@@ -137,9 +116,7 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const pathname = usePathname()
-  const router = useRouter()
   const prefersReducedMotion = useReducedMotion()
-  const { data: session } = authClient.useSession()
 
   const [sheetOpen, setSheetOpen] = useState(false)
   const [syncedPathname, setSyncedPathname] = useState(pathname)
@@ -150,31 +127,11 @@ export function DashboardShell({
     setSheetOpen(false)
   }
 
-  const user = session?.user as unknown as SessionUser | undefined
   const roleLabel = roleLabels[role]
   const overviewHref = navItems[0]?.href ?? `/dashboard/${role}`
   const activeHref = getActiveNavHref(pathname, navItems, overviewHref)
   const pageTitle =
     navItems.find((item) => item.href === activeHref)?.label ?? roleLabel
-
-  const userName = user?.name?.trim() || "PixelMart user"
-  const initials =
-    userName
-      .split(/\s+/)
-      .map((part) => part[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "PM"
-
-  const handleLogout = async () => {
-    try {
-      await authClient.signOut()
-      toast.success("You have been logged out.")
-      router.push("/login")
-    } catch {
-      toast.error("Could not log out. Please try again.")
-    }
-  }
 
   return (
     <div className="min-h-svh bg-background">
@@ -242,79 +199,8 @@ export function DashboardShell({
               <span className="sr-only sm:hidden">Back to site</span>
             </Link>
 
-            {/* User profile dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                aria-label="Open account menu"
-                className="flex items-center gap-2 rounded-full p-1 outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 sm:pr-2"
-              >
-                <Avatar className="size-8">
-                  {user?.image ? (
-                    <AvatarImage src={user.image} alt={userName} />
-                  ) : null}
-                  <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="hidden max-w-28 truncate text-sm font-medium text-foreground md:inline">
-                  {userName}
-                </span>
-                <ChevronDown
-                  className="hidden size-4 text-muted-foreground md:block"
-                  aria-hidden="true"
-                />
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent align="end" className="w-64">
-                <div className="px-1.5 py-1.5">
-                  <p className="truncate text-sm font-semibold text-foreground">
-                    {userName}
-                  </p>
-                  {user?.email ? (
-                    <p className="truncate text-xs text-muted-foreground">
-                      {user.email}
-                    </p>
-                  ) : null}
-                  <span
-                    className={cn(
-                      "mt-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                      roleBadgeClasses[role]
-                    )}
-                  >
-                    {roleLabel}
-                  </span>
-                </div>
-
-                <DropdownMenuSeparator />
-
-                <DropdownMenuItem
-                  render={<Link href={`/dashboard/${role}/profile`} />}
-                  className="cursor-pointer gap-2 py-1.5"
-                >
-                  <UserRound className="size-4" aria-hidden="true" />
-                  Profile
-                </DropdownMenuItem>
-
-                <DropdownMenuItem
-                  render={<Link href="/" />}
-                  className="cursor-pointer gap-2 py-1.5"
-                >
-                  <House className="size-4" aria-hidden="true" />
-                  Home
-                </DropdownMenuItem>
-
-                <DropdownMenuSeparator />
-
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={handleLogout}
-                  className="cursor-pointer gap-2 py-1.5"
-                >
-                  <LogOut className="size-4" aria-hidden="true" />
-                  Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {/* Shared user profile dropdown (shows the "Home" item here) */}
+            <UserMenu showHome />
           </div>
         </header>
 

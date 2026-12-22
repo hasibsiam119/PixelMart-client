@@ -8,12 +8,18 @@ import { motion } from "motion/react"
 import { Logo } from "@/components/layout/Logo"
 import { MobileNav } from "@/components/layout/MobileNav"
 import { NavbarAuth } from "@/components/layout/NavbarAuth"
-import { isActivePath, mainNavItems } from "@/config/navigation"
+import { getMainNavItems, isActivePath } from "@/config/navigation"
+import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 export function Navbar() {
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
+  const { data: session } = authClient.useSession()
+
+  // Sellers and admins don't need the "Become a Seller" link.
+  const role = (session?.user as unknown as { role?: string } | undefined)?.role
+  const navItems = getMainNavItems(role)
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 8)
@@ -36,7 +42,7 @@ export function Navbar() {
         {/* Desktop navigation (md and up) */}
         <nav aria-label="Main navigation" className="hidden md:block">
           <ul className="flex items-center gap-0.5 lg:gap-1">
-            {mainNavItems.map((item) => {
+            {navItems.map((item) => {
               const active = isActivePath(pathname, item.href)
 
               return (

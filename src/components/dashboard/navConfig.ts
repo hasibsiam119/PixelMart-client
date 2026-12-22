@@ -67,6 +67,11 @@ export const roleBadgeClasses: Record<DashboardRole, string> = {
   admin: "bg-foreground text-background",
 }
 
+/** Fall back to "buyer" when the role is missing or unknown. */
+export function resolveDashboardRole(role?: string | null): DashboardRole {
+  return role === "seller" || role === "admin" ? role : "buyer"
+}
+
 /** Active nav link: exact match for the overview, prefix match for the rest. */
 export function getActiveNavHref(
   pathname: string,

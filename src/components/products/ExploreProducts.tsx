@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
+  ArrowUpDown,
   CircleAlert,
   PackageSearch,
   RefreshCw,
@@ -73,15 +74,20 @@ function ProductGridSkeleton() {
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
-          className="overflow-hidden rounded-2xl border border-border bg-card"
+          className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm"
         >
-          <Skeleton className="aspect-video w-full rounded-none" />
-          <div className="space-y-3 p-4">
-            <Skeleton className="h-5 w-20 rounded-full" />
+          <Skeleton className="aspect-[16/10] w-full rounded-none" />
+          <div className="space-y-3 p-5">
+            <div className="flex items-center justify-between gap-3">
+              <Skeleton className="h-5 w-24 rounded-full" />
+              <Skeleton className="h-3.5 w-16" />
+            </div>
             <Skeleton className="h-4 w-4/5" />
             <Skeleton className="h-3 w-1/2" />
-            <Skeleton className="h-3 w-24" />
-            <Skeleton className="h-6 w-24" />
+            <div className="flex items-baseline justify-between gap-3 border-t border-border/70 pt-4">
+              <Skeleton className="h-6 w-24" />
+              <Skeleton className="h-3 w-12" />
+            </div>
             <Skeleton className="h-9 w-full rounded-full" />
           </div>
         </div>
@@ -264,39 +270,97 @@ export function ExploreProducts() {
     })),
   ]
 
-  return (
-    <section className="section-y">
-      <div className="container">
-        <div className="max-w-2xl">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl">
-            Explore Products
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Discover templates, UI kits, source code, graphics and more from
-            verified PixelMart creators.
-          </p>
-        </div>
+  const categoryLabel =
+    categoryItems.find((item) => item.value === category)?.label ?? category
+  const sortLabel =
+    SORT_OPTIONS.find((option) => option.value === sort)?.label ?? sort
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[260px_1fr]">
-          <aside className="h-fit rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-base">
-                <SlidersHorizontal className="size-4" aria-hidden="true" />
-                Filters
-              </h2>
+  const activeChips: { key: string; label: string; onRemove: () => void }[] = []
+  if (search) {
+    activeChips.push({
+      key: "search",
+      label: `Search: "${search}"`,
+      onRemove: () => updateParams({ search: "" }),
+    })
+  }
+  if (category) {
+    activeChips.push({
+      key: "category",
+      label: categoryLabel,
+      onRemove: () => updateParams({ category: "" }),
+    })
+  }
+  if (minPrice || maxPrice) {
+    const priceLabel =
+      minPrice && maxPrice
+        ? `$${minPrice} – $${maxPrice}`
+        : minPrice
+          ? `From $${minPrice}`
+          : `Up to $${maxPrice}`
+    activeChips.push({
+      key: "price",
+      label: priceLabel,
+      onRemove: () => updateParams({ minPrice: "", maxPrice: "" }),
+    })
+  }
+  if (rating) {
+    activeChips.push({
+      key: "rating",
+      label: `${rating}+ stars`,
+      onRemove: () => updateParams({ rating: "" }),
+    })
+  }
+  if (fileType) {
+    activeChips.push({
+      key: "fileType",
+      label: `${fileType.toUpperCase()} files`,
+      onRemove: () => updateParams({ fileType: "" }),
+    })
+  }
+  if (sort !== "newest") {
+    activeChips.push({
+      key: "sort",
+      label: sortLabel,
+      onRemove: () => updateParams({ sort: "" }),
+    })
+  }
+
+  const showingStart =
+    result && result.data.length > 0
+      ? (result.page - 1) * result.limit + 1
+      : 0
+  const showingEnd =
+    result && result.data.length > 0
+      ? showingStart + result.data.length - 1
+      : 0
+
+  return (
+    <div className="container pt-8 pb-16 sm:pt-10 md:pb-24">
+      <h1 className="text-3xl sm:text-4xl">Explore Products</h1>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <aside className="h-fit rounded-3xl border border-border bg-card p-5 shadow-sm lg:sticky lg:top-24">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-4">
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <SlidersHorizontal className="size-4" aria-hidden="true" />
+                </span>
+                <h2 className="text-base leading-none">Filters</h2>
+              </div>
               {hasActiveFilters ? (
                 <Button
                   variant="ghost"
                   size="xs"
                   onClick={handleClearFilters}
+                  className="text-muted-foreground hover:text-primary"
                 >
                   <X data-icon="inline-start" aria-hidden="true" />
-                  Clear
+                  Clear all
                 </Button>
               ) : null}
             </div>
 
-            <div className="mt-4 space-y-4">
+            <div className="mt-5 space-y-5">
               <div className="space-y-1.5">
                 <Label htmlFor="filter-category">Category</Label>
                 <Select
@@ -304,7 +368,8 @@ export function ExploreProducts() {
                   value={category || "all"}
                   onValueChange={(value) =>
                     updateParams({
-                      category: String(value ?? "all") === "all" ? "" : String(value),
+                      category:
+                        String(value ?? "all") === "all" ? "" : String(value),
                     })
                   }
                 >
@@ -331,7 +396,8 @@ export function ExploreProducts() {
                   value={rating || "all"}
                   onValueChange={(value) =>
                     updateParams({
-                      rating: String(value ?? "all") === "all" ? "" : String(value),
+                      rating:
+                        String(value ?? "all") === "all" ? "" : String(value),
                     })
                   }
                 >
@@ -379,8 +445,14 @@ export function ExploreProducts() {
                 </Select>
               </div>
 
-              <form onSubmit={handlePriceSubmit} className="space-y-2">
-                <p className="text-sm font-medium">Price range</p>
+              <form
+                onSubmit={handlePriceSubmit}
+                className="space-y-2.5 border-t border-border pt-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-medium">Price range</p>
+                  <span className="text-xs text-muted-foreground">USD</span>
+                </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
                     <Label
@@ -425,7 +497,12 @@ export function ExploreProducts() {
                     />
                   </div>
                 </div>
-                <Button type="submit" variant="outline" size="sm" className="w-full">
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                >
                   Apply price
                 </Button>
               </form>
@@ -437,7 +514,7 @@ export function ExploreProducts() {
               <form
                 role="search"
                 onSubmit={handleSearchSubmit}
-                className="flex h-11 min-w-0 flex-1 items-center gap-1 rounded-full border border-border bg-card p-1.5 shadow-sm transition-all focus-within:border-primary/60 focus-within:ring-3 focus-within:ring-primary/15"
+                className="flex h-12 min-w-0 flex-1 items-center gap-1 rounded-full border border-border bg-card p-1.5 shadow-sm transition-all focus-within:border-primary/60 focus-within:ring-3 focus-within:ring-primary/15"
               >
                 <Search
                   className="ml-2 size-4 shrink-0 text-muted-foreground"
@@ -451,7 +528,7 @@ export function ExploreProducts() {
                   aria-label="Search products"
                   className="h-full min-w-0 flex-1 border-0 bg-transparent px-1 focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent"
                 />
-                <Button type="submit" size="sm" className="shrink-0">
+                <Button type="submit" size="sm" className="h-9 shrink-0 px-4">
                   Search
                 </Button>
               </form>
@@ -465,8 +542,12 @@ export function ExploreProducts() {
               >
                 <SelectTrigger
                   aria-label="Sort products"
-                  className="h-11 w-full shrink-0 rounded-full border-border bg-card px-4 sm:w-52"
+                  className="h-12 w-full shrink-0 rounded-full border-border bg-card px-4 sm:w-56"
                 >
+                  <ArrowUpDown
+                    className="size-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -479,35 +560,56 @@ export function ExploreProducts() {
               </Select>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+            {activeChips.length > 0 ? (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Active
+                </span>
+                {activeChips.map((chip) => (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    onClick={chip.onRemove}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary outline-none transition-colors hover:border-primary/40 hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <span className="max-w-48 truncate">{chip.label}</span>
+                    <X className="size-3" aria-hidden="true" />
+                    <span className="sr-only">Remove filter</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-4 text-sm text-muted-foreground">
               <p>
                 {loading
                   ? "Loading products..."
                   : result
-                    ? `${result.total} ${result.total === 1 ? "product" : "products"} found`
+                    ? result.data.length > 0
+                      ? `Showing ${showingStart}–${showingEnd} of ${result.total} ${result.total === 1 ? "product" : "products"}`
+                      : `${result.total} ${result.total === 1 ? "product" : "products"} found`
                     : "Products"}
               </p>
-              {result && !loading ? (
+              {result && !loading && result.totalPages > 1 ? (
                 <p>
                   Page {result.page} of {result.totalPages}
                 </p>
               ) : null}
             </div>
 
-            <div className="mt-4">
+            <div className="mt-5">
               {loading ? (
                 <ProductGridSkeleton />
               ) : error ? (
                 <div
                   role="alert"
-                  className="flex flex-col items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-8 text-center"
+                  className="flex flex-col items-center gap-3 rounded-3xl border border-destructive/20 bg-destructive/5 p-8 text-center shadow-sm"
                 >
-                  <CircleAlert
-                    className="size-8 text-destructive"
-                    aria-hidden="true"
-                  />
+                  <div className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+                    <CircleAlert className="size-6" aria-hidden="true" />
+                  </div>
                   <div>
-                    <p className="font-medium text-foreground">
+                    <p className="font-semibold text-foreground">
                       Could not load products
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -531,7 +633,7 @@ export function ExploreProducts() {
                     ))}
                   </div>
 
-                  <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
+                  <div className="mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-sm [&>div]:border-t-0">
                     <Pagination
                       page={result.page}
                       totalPages={result.totalPages}
@@ -543,13 +645,13 @@ export function ExploreProducts() {
                   </div>
                 </>
               ) : (
-                <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+                <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border bg-card px-6 py-14 text-center shadow-sm">
                   <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                     <PackageSearch className="size-7" aria-hidden="true" />
                   </div>
                   <div>
                     <h2 className="text-xl">No products found</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
                       Try adjusting your search or filters to find something
                       else.
                     </p>
@@ -569,6 +671,5 @@ export function ExploreProducts() {
           </div>
         </div>
       </div>
-    </section>
   )
 }

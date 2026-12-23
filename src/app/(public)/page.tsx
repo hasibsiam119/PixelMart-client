@@ -14,8 +14,9 @@ export default function HomePage() {
       <FeaturedProducts />
       <TrendingProducts />
       <FeaturedCreators />
-      <CustomerReviews />
+      
       <WhyChoose />
+      <CustomerReviews />
       <HowItWorks />
       <Newsletter />
     </>

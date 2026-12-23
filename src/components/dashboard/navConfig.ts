@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react"
 import {
   CirclePlus,
   CreditCard,
+  Download,
   LayoutDashboard,
   Package,
   ShoppingBag,
@@ -28,6 +29,7 @@ export type NavItem = {
 export const buyerNav: NavItem[] = [
   { label: "Overview", href: "/dashboard/buyer", icon: LayoutDashboard },
   { label: "My Purchases", href: "/dashboard/buyer/purchases", icon: ShoppingBag },
+  { label: "Downloads", href: "/dashboard/buyer/downloads", icon: Download },
   { label: "My Reviews", href: "/dashboard/buyer/reviews", icon: Star },
   { label: "Become a Seller", href: "/dashboard/buyer/become-a-seller", icon: Store },
   { label: "Profile", href: "/dashboard/buyer/profile", icon: UserRound },

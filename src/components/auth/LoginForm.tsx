@@ -44,8 +44,8 @@ export function LoginForm() {
     ? `/register?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`
     : "/register"
 
-  // Google sign in goes back to the protected page, or the dashboard.
-  const googleCallbackURL = safeCallbackUrl ?? "/dashboard"
+  // Google sign in goes back to the protected page, or the home page.
+  const googleCallbackURL = safeCallbackUrl ?? "/"
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -55,10 +55,10 @@ export function LoginForm() {
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
-  // Already signed in? Return to the protected page they came from.
+  // Already signed in? Return to the protected page they came from, or home.
   useEffect(() => {
     if (!isPending && session && !isSubmitting) {
-      router.replace(safeCallbackUrl ?? "/dashboard")
+      router.replace(safeCallbackUrl ?? "/")
     }
   }, [isPending, session, isSubmitting, router, safeCallbackUrl])
 
@@ -93,7 +93,7 @@ export function LoginForm() {
     setIsSubmitting(true)
 
     try {
-      const { data, error } = await authClient.signIn.email({
+      const { error } = await authClient.signIn.email({
         email: email.trim(),
         password,
       })
@@ -106,13 +106,8 @@ export function LoginForm() {
 
       toast.success("Welcome back!")
 
-      // Read the role from the signed-in user (fallback to buyer).
-      const role =
-        (data?.user as unknown as { role?: string } | undefined)?.role ||
-        "buyer"
-
-      // Guests who clicked "Buy" go back to the product page.
-      const destination = safeCallbackUrl ?? `/dashboard/${role}`
+      // Guests who clicked "Buy" return to the product page; otherwise home.
+      const destination = safeCallbackUrl ?? "/"
       // Keep the loading state on while the redirect happens.
       router.replace(destination)
     } catch {

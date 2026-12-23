@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { CircleAlert, Compass, ShoppingBag } from "lucide-react"
+import { CircleAlert, Compass, RotateCcw, ShoppingBag } from "lucide-react"
 
 import { PaymentStatusCard } from "@/components/payment/PaymentStatusCard"
 import { Button } from "@/components/ui/button"
@@ -16,7 +16,12 @@ export function PaymentFailed() {
       description="We couldn't confirm this payment, so your order was not completed. If you believe you were charged, please contact support with your order details."
       actions={
         <>
+          <Button render={<Link href="/checkout" />} nativeButton={false}>
+            <RotateCcw data-icon="inline-start" aria-hidden="true" />
+            Try Again
+          </Button>
           <Button
+            variant="outline"
             render={<Link href="/dashboard/buyer/purchases" />}
             nativeButton={false}
           >

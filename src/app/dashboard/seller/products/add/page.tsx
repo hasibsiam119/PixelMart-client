@@ -1,7 +1,9 @@
-import { CirclePlus } from "lucide-react"
+import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
 
 import { PageHeader } from "@/components/dashboard/PageHeader"
-import { PlaceholderPage } from "@/components/dashboard/PlaceholderPage"
+import { ProductForm } from "@/components/seller/ProductForm"
+import { Button } from "@/components/ui/button"
 
 export default function SellerAddProductPage() {
   return (
@@ -9,8 +11,19 @@ export default function SellerAddProductPage() {
       <PageHeader
         title="Add Product"
         description="Create a new listing with pricing, files and details."
+        action={
+          <Button
+            variant="outline"
+            render={<Link href="/dashboard/seller/products" />}
+            nativeButton={false}
+          >
+            <ArrowLeft aria-hidden="true" />
+            Back to My Products
+          </Button>
+        }
       />
-      <PlaceholderPage title="Add Product" icon={CirclePlus} />
+
+      <ProductForm mode="add" />
     </>
   )
 }

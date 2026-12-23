@@ -1,14 +1,51 @@
-import type { Metadata } from "next"
+"use client"
 
-import { PlaceholderPage } from "@/components/shared/PlaceholderPage"
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { LoaderCircle } from "lucide-react"
 
-export const metadata: Metadata = {
-  title: "Become a Seller",
-}
+import { authClient } from "@/lib/auth-client"
 
+// Smart redirect: sends each visitor to the right "Become a Seller" place.
 export default function BecomeASellerPage() {
-  return <PlaceholderPage title="Become a Seller" />
-}
+  const router = useRouter()
+  const { data: session, isPending } = authClient.useSession()
 
-// delete (public)/become a seller page 
-// wheather a buyer click on navbar become a seller link he should redirect tto the dashboard/buyer/become a seller page and change this link all over the page and in navbar , show this nav item only when the user is logged in as buyer and add a dashboard link to navbar , show only when a user logged in
+  useEffect(() => {
+    // Wait while the session is loading.
+    if (isPending) return
+
+    if (!session) {
+      router.replace("/login?callbackUrl=/become-a-seller")
+      return
+    }
+
+    const role =
+      (session.user as unknown as { role?: string }).role ?? "buyer"
+
+    // Buyer starts here; seller and admin go to their own dashboards.
+    if (role === "seller") {
+      router.replace("/dashboard/seller")
+    } else if (role === "admin") {
+      router.replace("/dashboard/admin")
+    } else {
+      router.replace("/dashboard/buyer/become-a-seller")
+    }
+  }, [isPending, session, router])
+
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center px-4">
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex flex-col items-center gap-3 text-sm text-muted-foreground"
+      >
+        <LoaderCircle
+          className="size-8 animate-spin text-primary"
+          aria-hidden="true"
+        />
+        <span>Redirecting...</span>
+      </div>
+    </div>
+  )
+}

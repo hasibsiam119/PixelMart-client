@@ -55,12 +55,12 @@ export function LoginForm() {
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
-  // Already signed in? Send them to the dashboard.
+  // Already signed in? Return to the protected page they came from.
   useEffect(() => {
     if (!isPending && session && !isSubmitting) {
-      router.replace("/dashboard")
+      router.replace(safeCallbackUrl ?? "/dashboard")
     }
-  }, [isPending, session, isSubmitting, router])
+  }, [isPending, session, isSubmitting, router, safeCallbackUrl])
 
   const clearError = (field: keyof FieldErrors) => {
     setErrors((prev) => ({ ...prev, [field]: undefined }))

@@ -98,12 +98,12 @@ export function RegisterForm() {
     }
   }, [previewUrl])
 
-  // Already signed in? Send them to the dashboard.
+  // Already signed in? Go back to the page they were trying to reach.
   useEffect(() => {
     if (!isPending && session && !isSubmitting) {
-      router.replace("/dashboard")
+      router.replace(redirectTarget)
     }
-  }, [isPending, session, isSubmitting, router])
+  }, [isPending, session, isSubmitting, router, redirectTarget])
 
   const clearError = (field: keyof FieldErrors) => {
     setErrors((prev) => ({ ...prev, [field]: undefined }))

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion } from "motion/react"
 
+import { CartNavLink } from "@/components/layout/CartNavLink"
 import { Logo } from "@/components/layout/Logo"
 import { MobileNav } from "@/components/layout/MobileNav"
 import { NavbarAuth } from "@/components/layout/NavbarAuth"
@@ -77,13 +78,15 @@ export function Navbar() {
           </ul>
         </nav>
 
-        {/* Guest / authenticated actions (desktop) */}
-        <div className="hidden md:flex">
-          <NavbarAuth />
+        {/* Cart, account actions and mobile menu */}
+        <div className="flex items-center gap-1 sm:gap-2">
+          <div className="hidden md:flex">
+            <NavbarAuth />
+          </div>
+          <CartNavLink />
+          {/* Hamburger + drawer (below md) */}
+          <MobileNav />
         </div>
-
-        {/* Hamburger + drawer (below md) */}
-        <MobileNav />
       </div>
     </header>
   )

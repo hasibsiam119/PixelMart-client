@@ -18,7 +18,7 @@ import { PaymentStatusCard } from "@/components/payment/PaymentStatusCard"
 import { Button } from "@/components/ui/button"
 import { ApiError, apiFetch } from "@/lib/api"
 import { authClient } from "@/lib/auth-client"
-import { clearCart } from "@/lib/cart"
+import { clearCartItems } from "@/lib/cart"
 
 type VerifyData = {
   orderId: string
@@ -44,6 +44,22 @@ const RETRY_DELAY_MS = 2000
 function formatStatus(value: string) {
   if (!value) return "—"
   return value.charAt(0).toUpperCase() + value.slice(1)
+}
+
+// Remove only the products that belong to the paid order from the buyer's cart.
+async function clearOrderCart(orderId: string) {
+  try {
+    const result = await apiFetch<{
+      data?: { items?: { productId?: string }[] }
+    }>(`/orders/${encodeURIComponent(orderId)}`)
+    const productIds = (result.data?.items ?? [])
+      .map((item) => item.productId)
+      .filter((id): id is string => typeof id === "string" && Boolean(id))
+
+    if (productIds.length > 0) await clearCartItems(productIds)
+  } catch (error) {
+    console.error("Could not clear cart after payment:", error)
+  }
 }
 
 function OrderDetails({ data }: { data: VerifyData }) {
@@ -122,8 +138,8 @@ export function PaymentSuccess() {
 
         // The backend is the source of truth for payment status.
         if (data.paymentStatus === "paid") {
-          clearCart()
           if (mountedRef.current) setState({ status: "paid", data })
+          void clearOrderCart(data.orderId)
           return
         }
 

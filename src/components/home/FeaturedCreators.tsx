@@ -10,8 +10,8 @@ import {
   Users,
 } from "lucide-react"
 
+import { Reveal } from "@/components/shared/Reveal"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { publicFetch } from "@/lib/api"
@@ -23,22 +23,33 @@ type FeaturedCreator = {
   publishedProductCount: number
 }
 
+function getGridClass(count: number) {
+  if (count === 1) {
+    return "mx-auto grid max-w-sm grid-cols-1 gap-5 lg:gap-6"
+  }
+  if (count === 2 || count === 4) {
+    return "mx-auto grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6"
+  }
+  return "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+}
+
 function CreatorsSkeleton() {
   return (
     <div
-      className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
       aria-busy="true"
       aria-label="Loading featured creators"
     >
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
-          className="flex flex-col items-center rounded-2xl border border-border bg-card p-6 text-center shadow-sm"
+          className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm"
         >
-          <Skeleton className="size-20 rounded-full" />
-          <Skeleton className="mt-4 h-5 w-32" />
-          <Skeleton className="mt-3 h-5 w-36 rounded-full" />
-          <Skeleton className="mt-5 h-4 w-24" />
+          <Skeleton className="size-14 shrink-0 rounded-full" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-3.5 w-32" />
+          </div>
         </div>
       ))}
     </div>
@@ -91,14 +102,14 @@ export function FeaturedCreators() {
       className="section-y relative overflow-hidden"
     >
       <div className="container">
-        <div className="mx-auto max-w-2xl text-center">
+        <Reveal className="mx-auto max-w-2xl text-center">
           <h2 id="featured-creators-heading">Featured Creators</h2>
           <p className="mt-4 text-base text-muted-foreground sm:text-lg">
             Meet the creators publishing standout digital products on PixelMart.
           </p>
-        </div>
+        </Reveal>
 
-        <div className="mt-12 lg:mt-14">
+        <Reveal className="mt-12 lg:mt-14" delay={0.05}>
           {loading ? (
             <CreatorsSkeleton />
           ) : error ? (
@@ -126,7 +137,7 @@ export function FeaturedCreators() {
               </Button>
             </div>
           ) : creators.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={getGridClass(creators.length)}>
               {creators.map((creator) => {
                 const displayName = creator.name?.trim() || "PixelMart creator"
                 const initial = displayName.charAt(0).toUpperCase() || "P"
@@ -136,37 +147,41 @@ export function FeaturedCreators() {
                   <Link
                     key={creator.id}
                     href={`/sellers/${encodeURIComponent(creator.id)}`}
-                    className="group flex h-full flex-col items-center rounded-2xl border border-border bg-card p-6 text-center shadow-sm transition-all duration-300 hover:border-primary/40 hover:shadow-[0_18px_40px_-24px_rgba(20,18,43,0.35)] motion-safe:hover:-translate-y-1"
+                    className="group flex h-full items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-300 outline-none hover:border-primary/40 hover:shadow-[0_18px_40px_-24px_rgba(20,18,43,0.35)] focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:hover:-translate-y-1"
                   >
-                    <Avatar className="size-20">
+                    <Avatar className="size-14 shrink-0 ring-4 ring-primary/5">
                       {creator.image ? (
                         <AvatarImage src={creator.image} alt={displayName} />
                       ) : null}
-                      <AvatarFallback className="bg-primary/10 text-2xl font-semibold text-primary">
+                      <AvatarFallback className="bg-primary/10 text-lg font-semibold text-primary">
                         {initial}
                       </AvatarFallback>
                     </Avatar>
 
-                    <h3
-                      className="mt-4 line-clamp-1 text-lg"
-                      title={displayName}
-                    >
-                      {displayName}
-                    </h3>
-
-                    <Badge variant="secondary" className="mt-3">
-                      <Package aria-hidden="true" />
-                      {count} published{" "}
-                      {count === 1 ? "product" : "products"}
-                    </Badge>
-
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-                      View Profile
-                      <ArrowRight
-                        className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h3
+                        className="flex items-center gap-1.5 text-base leading-snug sm:text-lg"
+                        title={displayName}
+                      >
+                        <span className="truncate transition-colors duration-200 group-hover:text-primary">
+                          {displayName}
+                        </span>
+                        <ArrowRight
+                          className="size-4 shrink-0 text-muted-foreground transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+                          aria-hidden="true"
+                        />
+                      </h3>
+                      <p className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-muted-foreground">
+                        <Package
+                          className="mt-0.5 size-3.5 shrink-0 text-primary/70"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {count} published{" "}
+                          {count === 1 ? "product" : "products"}
+                        </span>
+                      </p>
+                    </div>
                   </Link>
                 )
               })}
@@ -184,7 +199,7 @@ export function FeaturedCreators() {
               </div>
             </div>
           )}
-        </div>
+        </Reveal>
       </div>
     </section>
   )

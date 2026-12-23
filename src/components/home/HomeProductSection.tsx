@@ -7,12 +7,15 @@ import {
   CircleAlert,
   PackageSearch,
   RefreshCw,
+  TrendingUp,
 } from "lucide-react"
 
 import { ProductCard } from "@/components/products/ProductCard"
+import { Reveal } from "@/components/shared/Reveal"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { publicFetch } from "@/lib/api"
+import { cn } from "@/lib/utils"
 import type { ProductListItem } from "@/types/product"
 
 type HomepageProduct = {
@@ -30,6 +33,8 @@ type HomepageProduct = {
   totalSales?: number | null
 }
 
+type ProductSectionVariant = "featured" | "trending"
+
 type HomeProductSectionProps = {
   id: string
   title: string
@@ -37,6 +42,7 @@ type HomeProductSectionProps = {
   endpoint: string
   viewAllHref: string
   viewAllLabel: string
+  variant?: ProductSectionVariant
   maxItems?: number
 }
 
@@ -61,14 +67,35 @@ function toCardProduct(product: HomepageProduct): ProductListItem {
   }
 }
 
-function ProductGridSkeleton() {
+function getGridClass(variant: ProductSectionVariant, count?: number) {
+  if (count === 1) {
+    return "mx-auto grid max-w-sm grid-cols-1 gap-5 lg:gap-6"
+  }
+  if (count === 2) {
+    return "mx-auto grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6"
+  }
+  if (count === 3) {
+    return "mx-auto grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+  }
+  if (count === 4) {
+    return "mx-auto grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6"
+  }
+
+  return variant === "trending" && (count === undefined || count >= 7)
+    ? "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4"
+    : "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+}
+
+function ProductGridSkeleton({ variant }: { variant: ProductSectionVariant }) {
+  const count = variant === "trending" ? 8 : 6
+
   return (
     <div
-      className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
+      className={getGridClass(variant)}
       aria-busy="true"
       aria-label="Loading products"
     >
-      {Array.from({ length: 6 }).map((_, index) => (
+      {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
           className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm"
@@ -99,6 +126,7 @@ export function HomeProductSection({
   endpoint,
   viewAllHref,
   viewAllLabel,
+  variant = "featured",
   maxItems,
 }: HomeProductSectionProps) {
   const [reloadKey, setReloadKey] = useState(0)
@@ -117,6 +145,7 @@ export function HomeProductSection({
   const products = hasData ? dataState.products : []
   const error = errorState?.key === requestKey ? errorState.message : null
   const loading = !hasData && error === null
+  const isTrending = variant === "trending"
 
   useEffect(() => {
     let cancelled = false
@@ -146,19 +175,22 @@ export function HomeProductSection({
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className="section-y relative overflow-hidden"
+      className={cn(
+        "section-y relative overflow-hidden",
+        isTrending && "border-y border-border/70 bg-secondary/40"
+      )}
     >
       <div className="container">
-        <div className="mx-auto max-w-2xl text-center">
+        <Reveal className="mx-auto max-w-2xl text-center">
           <h2 id={`${id}-heading`}>{title}</h2>
           <p className="mt-4 text-base text-muted-foreground sm:text-lg">
             {description}
           </p>
-        </div>
+        </Reveal>
 
-        <div className="mt-12 lg:mt-14">
+        <Reveal className="mt-12 lg:mt-14" delay={0.05}>
           {loading ? (
-            <ProductGridSkeleton />
+            <ProductGridSkeleton variant={variant} />
           ) : error ? (
             <div
               role="alert"
@@ -185,12 +217,23 @@ export function HomeProductSection({
             </div>
           ) : visibleProducts.length > 0 ? (
             <>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className={getGridClass(variant, visibleProducts.length)}>
                 {visibleProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={toCardProduct(product)}
-                  />
+                  <div key={product.id} className="relative h-full">
+                    <ProductCard product={toCardProduct(product)} />
+
+                    {isTrending ? (
+                      <span className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-foreground/90 px-2.5 py-1 text-[11px] font-semibold text-background shadow-sm">
+                        <TrendingUp
+                          className="size-3.5"
+                          aria-hidden="true"
+                        />
+                        {(product.totalSales ?? 0) > 0
+                          ? `${product.totalSales} sold`
+                          : "Trending"}
+                      </span>
+                    ) : null}
+                  </div>
                 ))}
               </div>
 
@@ -211,7 +254,7 @@ export function HomeProductSection({
                 <PackageSearch className="size-7" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-xl">No products yet</h3>
+                <h3 className="text-xl">No {title.toLowerCase()} yet</h3>
                 <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
                   New approved products will appear here once creators publish
                   them.
@@ -219,7 +262,7 @@ export function HomeProductSection({
               </div>
             </div>
           )}
-        </div>
+        </Reveal>
       </div>
     </section>
   )

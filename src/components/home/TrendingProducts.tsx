@@ -9,6 +9,7 @@ export function TrendingProducts() {
       endpoint="/homepage/trending-products"
       viewAllHref="/explore?sort=popular"
       viewAllLabel="View All Trending"
+      variant="trending"
     />
   )
 }

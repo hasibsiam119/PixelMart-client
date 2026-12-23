@@ -9,6 +9,7 @@ export function FeaturedProducts() {
       endpoint="/homepage/featured-products"
       viewAllHref="/explore"
       viewAllLabel="View All Products"
+      variant="featured"
       maxItems={6}
     />
   )

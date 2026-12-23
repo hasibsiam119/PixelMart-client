@@ -13,6 +13,7 @@ import {
   Star,
 } from "lucide-react"
 
+import { Reveal } from "@/components/shared/Reveal"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -31,6 +32,16 @@ type HomepageReview = {
   createdAt: string
 }
 
+function getGridClass(count: number) {
+  if (count === 1) {
+    return "mx-auto grid max-w-sm grid-cols-1 gap-5 lg:gap-6"
+  }
+  if (count === 2 || count === 4) {
+    return "mx-auto grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6"
+  }
+  return "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+}
+
 function Stars({ value }: { value: number }) {
   const rounded = Math.max(0, Math.min(5, Math.round(value)))
 
@@ -44,8 +55,8 @@ function Stars({ value }: { value: number }) {
           key={star}
           className={
             star <= rounded
-              ? "size-3.5 fill-amber-400 text-amber-400"
-              : "size-3.5 text-muted-foreground/35"
+              ? "size-4 fill-amber-400 text-amber-400"
+              : "size-4 text-muted-foreground/35"
           }
           aria-hidden="true"
         />
@@ -57,35 +68,36 @@ function Stars({ value }: { value: number }) {
 function ReviewsSkeleton() {
   return (
     <div
-      className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
       aria-busy="true"
       aria-label="Loading customer reviews"
     >
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
-          className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
+          className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm"
         >
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <Skeleton className="size-10 rounded-full" />
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-3 w-24" />
-              </div>
-            </div>
-            <Skeleton className="h-4 w-20" />
+          <div className="flex items-center justify-between gap-3">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-3.5 w-24" />
           </div>
           <div className="mt-4 space-y-2">
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-5/6" />
             <Skeleton className="h-4 w-2/3" />
           </div>
-          <div className="mt-6 flex items-center gap-3 rounded-xl border border-border p-3">
-            <Skeleton className="h-10 w-14 shrink-0 rounded-md" />
+          <div className="mt-5 flex items-center gap-3 border-t border-border/70 pt-4">
+            <Skeleton className="size-9 shrink-0 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+          </div>
+          <div className="mt-4 flex items-center gap-3 rounded-xl border border-border p-2.5">
+            <Skeleton className="h-9 w-12 shrink-0 rounded-md" />
             <div className="flex-1 space-y-2">
-              <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-2.5 w-14" />
+              <Skeleton className="h-3.5 w-32" />
             </div>
           </div>
         </div>
@@ -137,18 +149,18 @@ export function CustomerReviews() {
   return (
     <section
       aria-labelledby="customer-reviews-heading"
-      className="section-y relative overflow-hidden"
+      className="section-y relative overflow-hidden border-y border-border/70 bg-secondary/40"
     >
       <div className="container">
-        <div className="mx-auto max-w-2xl text-center">
+        <Reveal className="mx-auto max-w-2xl text-center">
           <h2 id="customer-reviews-heading">Customer Reviews</h2>
           <p className="mt-4 text-base text-muted-foreground sm:text-lg">
             Genuine feedback from verified buyers across the PixelMart
             marketplace.
           </p>
-        </div>
+        </Reveal>
 
-        <div className="mt-12 lg:mt-14">
+        <Reveal className="mt-12 lg:mt-14" delay={0.05}>
           {loading ? (
             <ReviewsSkeleton />
           ) : error ? (
@@ -176,59 +188,68 @@ export function CustomerReviews() {
               </Button>
             </div>
           ) : reviews.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={getGridClass(reviews.length)}>
               {reviews.map((review) => {
                 const reviewerName =
                   review.reviewerName?.trim() || "PixelMart buyer"
                 const initial = reviewerName.charAt(0).toUpperCase() || "P"
                 const productName = review.productName || "View product"
+                const rating = Number.isFinite(review.rating)
+                  ? review.rating
+                  : 0
 
                 return (
                   <article
                     key={review.id}
-                    className="flex h-full flex-col rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
+                    className="flex h-full flex-col rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-300 hover:border-primary/25 hover:shadow-[0_18px_40px_-24px_rgba(20,18,43,0.35)]"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <Avatar className="size-10">
-                          <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">
-                            {initial}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0">
-                          <p
-                            className="truncate font-semibold text-foreground"
-                            title={reviewerName}
-                          >
-                            {reviewerName}
-                          </p>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
-                            <span>{formatDate(review.createdAt)}</span>
-                            {review.verifiedPurchase ? (
-                              <span className="inline-flex items-center gap-1 font-medium text-primary">
-                                <BadgeCheck
-                                  className="size-3.5"
-                                  aria-hidden="true"
-                                />
-                                Verified purchase
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                      <div className="flex items-center gap-2">
+                        <Stars value={rating} />
+                        <span className="text-xs font-semibold text-foreground">
+                          {rating.toFixed(1)}
+                        </span>
                       </div>
 
-                      <Stars value={review.rating} />
+                      {review.verifiedPurchase ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold whitespace-nowrap text-primary">
+                          <BadgeCheck
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
+                          Verified purchase
+                        </span>
+                      ) : null}
                     </div>
 
-                    <p className="mt-4 flex-1 text-sm leading-relaxed whitespace-pre-line text-foreground/85">
+                    <p className="mt-3.5 flex-1 text-sm leading-7 whitespace-pre-line text-foreground/85">
                       {review.comment}
                     </p>
 
+                    <div className="mt-5 flex items-center gap-3 border-t border-border/70 pt-4">
+                      <Avatar className="size-9">
+                        <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                          {initial}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className="truncate text-sm font-semibold text-foreground"
+                          title={reviewerName}
+                        >
+                          {reviewerName}
+                        </p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {formatDate(review.createdAt)}
+                        </p>
+                      </div>
+                    </div>
+
                     <Link
                       href={`/products/${encodeURIComponent(review.productId)}`}
-                      className="group mt-5 flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-3 transition-colors hover:border-primary/30 hover:bg-primary/5"
+                      className="group mt-4 flex items-center gap-3 rounded-xl border border-border bg-background p-2.5 transition-colors outline-none hover:border-primary/30 hover:bg-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
-                      <div className="relative h-10 w-14 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
+                      <div className="relative h-9 w-12 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
                         {review.productThumbnail ? (
                           <Image
                             src={review.productThumbnail}
@@ -248,7 +269,7 @@ export function CustomerReviews() {
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                        <p className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
                           Product
                         </p>
                         <p
@@ -282,7 +303,7 @@ export function CustomerReviews() {
               </div>
             </div>
           )}
-        </div>
+        </Reveal>
       </div>
     </section>
   )

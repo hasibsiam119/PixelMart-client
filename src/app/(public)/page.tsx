@@ -2,6 +2,7 @@ import { FeaturedProducts } from "@/components/home/FeaturedProducts"
 import { Hero } from "@/components/home/Hero"
 import { HowItWorks } from "@/components/home/HowItWorks"
 import { Newsletter } from "@/components/home/Newsletter"
+import { TrendingProducts } from "@/components/home/TrendingProducts"
 import { WhyChoose } from "@/components/home/WhyChoose"
 
 export default function HomePage() {
@@ -9,6 +10,7 @@ export default function HomePage() {
     <>
       <Hero />
       <FeaturedProducts />
+      <TrendingProducts />
       <WhyChoose />
       <HowItWorks />
       <Newsletter />

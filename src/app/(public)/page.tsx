@@ -1,3 +1,4 @@
+import { CustomerReviews } from "@/components/home/CustomerReviews"
 import { FeaturedCreators } from "@/components/home/FeaturedCreators"
 import { FeaturedProducts } from "@/components/home/FeaturedProducts"
 import { Hero } from "@/components/home/Hero"
@@ -13,6 +14,7 @@ export default function HomePage() {
       <FeaturedProducts />
       <TrendingProducts />
       <FeaturedCreators />
+      <CustomerReviews />
       <WhyChoose />
       <HowItWorks />
       <Newsletter />

@@ -127,7 +127,7 @@ export function Hero() {
                 variant="outline"
                 size="lg"
                 className="h-12 w-full sm:w-auto"
-                render={<Link href="/become-a-seller" />}
+                render={<Link href="/dashboard/buyer/become-a-seller" />}
                 nativeButton={false}
               >
                 <Store data-icon="inline-start" aria-hidden="true" />

@@ -1,7 +1,5 @@
-import { UserRound } from "lucide-react"
-
 import { PageHeader } from "@/components/dashboard/PageHeader"
-import { PlaceholderPage } from "@/components/dashboard/PlaceholderPage"
+import { ProfileForm } from "@/components/dashboard/ProfileForm"
 
 export default function BuyerProfilePage() {
   return (
@@ -10,7 +8,7 @@ export default function BuyerProfilePage() {
         title="Profile"
         description="Manage your account details and profile picture."
       />
-      <PlaceholderPage title="Profile" icon={UserRound} />
+      <ProfileForm />
     </>
   )
 }

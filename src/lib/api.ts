@@ -89,6 +89,31 @@ function getErrorMessage(payload: unknown): string {
   return "Something went wrong"
 }
 
+/** Public API request (no token) for endpoints like products and reviews. */
+export async function publicFetch<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const headers = new Headers(options.headers)
+  if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json")
+  }
+
+  const init: RequestInit = { ...options, headers }
+  if (options.body === undefined || options.body === null) {
+    delete init.body
+  }
+
+  const response = await fetch(`${API_URL}${path}`, init)
+  const payload = await readJson(response)
+
+  if (!response.ok) {
+    throw new ApiError(getErrorMessage(payload), response.status)
+  }
+
+  return payload as T
+}
+
 /**
  * Fetch wrapper for the PixelMart API.
  * Adds the JWT, parses JSON, and retries once with a fresh token on 401.

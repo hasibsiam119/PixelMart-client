@@ -1,28 +1,27 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowRight,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   CircleAlert,
+  Flame,
   ImageIcon,
   PackageSearch,
   RefreshCw,
   Star,
-  TrendingUp,
 } from "lucide-react"
 
-import { ProductCard } from "@/components/products/ProductCard"
 import { Reveal } from "@/components/shared/Reveal"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { publicFetch } from "@/lib/api"
 import { formatPrice } from "@/lib/format"
-import { cn } from "@/lib/utils"
-import type { ProductListItem } from "@/types/product"
 
 type HomepageProduct = {
   id: string
@@ -52,79 +51,6 @@ type HomeProductSectionProps = {
   maxItems?: number
 }
 
-// The homepage API returns the public card fields without sellerId/categorySlug.
-// ProductCard does not use those fields, so fill safe placeholders for its type.
-function toCardProduct(product: HomepageProduct): ProductListItem {
-  return {
-    id: product.id,
-    name: product.name,
-    slug: product.slug ?? "",
-    thumbnail: product.thumbnail ?? "",
-    category: product.category ?? null,
-    categoryName: product.categoryName ?? "Uncategorised",
-    categorySlug: null,
-    price: product.price,
-    discountPrice: product.discountPrice ?? null,
-    sellerId: "",
-    sellerName: product.sellerName ?? "PixelMart seller",
-    ratingAverage: product.ratingAverage ?? 0,
-    ratingCount: product.ratingCount ?? 0,
-    totalSales: product.totalSales ?? 0,
-  }
-}
-
-function getGridClass(variant: ProductSectionVariant, count?: number) {
-  if (count === 1) {
-    return "mx-auto grid max-w-sm grid-cols-1 gap-5 lg:gap-6"
-  }
-  if (count === 2) {
-    return "mx-auto grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6"
-  }
-  if (count === 3) {
-    return "mx-auto grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
-  }
-  if (count === 4) {
-    return "mx-auto grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6"
-  }
-
-  return variant === "trending" && (count === undefined || count >= 7)
-    ? "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4"
-    : "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
-}
-
-function ProductGridSkeleton({ variant }: { variant: ProductSectionVariant }) {
-  const count = variant === "trending" ? 8 : 6
-
-  return (
-    <div
-      className={getGridClass(variant)}
-      aria-busy="true"
-      aria-label="Loading products"
-    >
-      {Array.from({ length: count }).map((_, index) => (
-        <div
-          key={index}
-          className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm"
-        >
-          <Skeleton className="aspect-[16/10] w-full rounded-none" />
-          <div className="space-y-3 p-5">
-            <div className="flex items-center justify-between gap-3">
-              <Skeleton className="h-5 w-24 rounded-full" />
-              <Skeleton className="h-3.5 w-16" />
-            </div>
-            <Skeleton className="h-4 w-4/5" />
-            <Skeleton className="h-3 w-1/2" />
-            <div className="border-t border-border/70 pt-4">
-              <Skeleton className="h-6 w-24" />
-            </div>
-            <Skeleton className="h-9 w-full rounded-full" />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 function productHref(product: HomepageProduct) {
   return `/products/${encodeURIComponent(product.slug || product.id)}`
 }
@@ -150,12 +76,17 @@ function ProductRating({ product }: { product: HomepageProduct }) {
 
   return (
     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-      <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+      <Star
+        className="size-3.5 fill-amber-400 text-amber-400"
+        aria-hidden="true"
+      />
       <span className="font-semibold text-foreground">{average.toFixed(1)}</span>
       {count > 0 ? <span>({count})</span> : null}
     </span>
   )
 }
+
+/* ------------------------------ Featured ------------------------------ */
 
 function SpotlightHeader({
   id,
@@ -328,16 +259,14 @@ function SpotlightLayout({ products }: { products: HomepageProduct[] }) {
 
   return (
     <div className="mt-10 grid gap-5 lg:grid-cols-5 lg:gap-6">
-      <Reveal
-        className={rows.length > 0 ? "lg:col-span-3" : "lg:col-span-5"}
-      >
+      <Reveal className={rows.length > 0 ? "lg:col-span-3" : "lg:col-span-5"}>
         <SpotlightLargeCard product={first} />
       </Reveal>
 
       {rows.length > 0 ? (
         <div className="flex flex-col gap-4 lg:col-span-2">
           {rows.map((product, index) => (
-            <Reveal key={product.id} delay={(index + 1) * 0.06} className="h-full">
+            <Reveal key={product.id} delay={(index + 1) * 0.06}>
               <SpotlightRow product={product} />
             </Reveal>
           ))}
@@ -369,7 +298,7 @@ function SpotlightSkeleton() {
         {Array.from({ length: 3 }).map((_, index) => (
           <div
             key={index}
-            className="flex flex-1 items-center gap-4 rounded-2xl border border-border bg-card p-3.5 shadow-sm"
+            className="flex items-center gap-4 rounded-2xl border border-border bg-card p-3.5 shadow-sm"
           >
             <Skeleton className="size-20 shrink-0 rounded-xl sm:size-24" />
             <div className="flex-1 space-y-2">
@@ -385,13 +314,310 @@ function SpotlightSkeleton() {
   )
 }
 
+/* ------------------------------ Trending ------------------------------ */
+
+function TrendingHeader({
+  id,
+  title,
+  description,
+  viewAllHref,
+  onScroll,
+}: {
+  id: string
+  title: string
+  description: string
+  viewAllHref: string
+  onScroll: (direction: number) => void
+}) {
+  return (
+    <Reveal>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+            <Flame className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 id={`${id}-heading`} className="text-background">
+              {title}
+            </h2>
+            <p className="mt-2 max-w-xl text-sm text-background/65 sm:text-base">
+              {description}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onScroll(-1)}
+            aria-label="Scroll trending products left"
+            className="hidden size-9 items-center justify-center rounded-full border border-background/15 bg-background/5 text-background transition-colors hover:border-highlight hover:text-highlight focus-visible:ring-3 focus-visible:ring-highlight/50 focus-visible:outline-none md:inline-flex"
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onScroll(1)}
+            aria-label="Scroll trending products right"
+            className="hidden size-9 items-center justify-center rounded-full border border-background/15 bg-background/5 text-background transition-colors hover:border-highlight hover:text-highlight focus-visible:ring-3 focus-visible:ring-highlight/50 focus-visible:outline-none md:inline-flex"
+          >
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </button>
+          <Link
+            href={viewAllHref}
+            className="group inline-flex items-center gap-1.5 rounded-full border border-background/15 bg-background/5 px-4 py-2 text-sm font-semibold text-background transition-colors hover:border-highlight hover:text-highlight focus-visible:ring-3 focus-visible:ring-highlight/50 focus-visible:outline-none"
+          >
+            View all
+            <ArrowRight
+              className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+      </div>
+    </Reveal>
+  )
+}
+
+function TrendingCard({
+  product,
+  rank,
+  maxSales,
+}: {
+  product: HomepageProduct
+  rank: number
+  maxSales: number
+}) {
+  const { price, hasDiscount } = getPriceInfo(product)
+  const sales = product.totalSales ?? 0
+  const progress = maxSales > 0 ? Math.min(100, (sales / maxSales) * 100) : 0
+  const ratingCount = product.ratingCount ?? 0
+  const ratingAverage = Number(product.ratingAverage ?? 0)
+  const hasRating = ratingCount > 0 || ratingAverage > 0
+
+  return (
+    <Link
+      href={productHref(product)}
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-background/10 bg-background/[0.04] p-4 text-background transition-all duration-300 outline-none hover:-translate-y-1 hover:border-highlight hover:bg-background/[0.07] focus-visible:ring-3 focus-visible:ring-highlight/50"
+    >
+      <div className="relative pt-8">
+        <span
+          aria-hidden="true"
+          style={{ WebkitTextStroke: "2px var(--highlight)" }}
+          className="pointer-events-none absolute top-0 left-2 font-heading text-7xl leading-none font-black text-transparent opacity-50 select-none"
+        >
+          #{rank}
+        </span>
+
+        <div className="relative z-10 aspect-[16/10] overflow-hidden rounded-2xl border border-background/10 bg-background/10">
+          {product.thumbnail ? (
+            <Image
+              src={product.thumbnail}
+              alt={product.name}
+              fill
+              unoptimized
+              sizes="300px"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <span className="flex h-full items-center justify-center text-background/40">
+              <ImageIcon className="size-8" aria-hidden="true" />
+            </span>
+          )}
+        </div>
+
+        {hasRating ? (
+          <span className="absolute top-11 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-foreground/85 px-2 py-1 text-[11px] font-semibold text-highlight backdrop-blur-sm">
+            <Star
+              className="size-3 fill-highlight text-highlight"
+              aria-hidden="true"
+            />
+            {ratingAverage.toFixed(1)}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="mt-4 flex flex-1 flex-col">
+        <h3 className="line-clamp-2 text-lg leading-snug font-semibold text-background transition-colors duration-200 group-hover:text-highlight">
+          {product.name}
+        </h3>
+
+        <div className="mt-2 flex flex-wrap items-baseline gap-2">
+          <span className="font-heading text-xl font-bold text-highlight">
+            {formatPrice(price)}
+          </span>
+          {hasDiscount ? (
+            <span className="text-xs text-background/50 line-through">
+              {formatPrice(product.price)}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="mt-auto pt-4">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1 font-semibold text-accent">
+              <Flame className="size-3.5" aria-hidden="true" />
+              {sales.toLocaleString()} sold
+            </span>
+            <span className="truncate text-background/55">
+              {product.sellerName || "PixelMart seller"}
+            </span>
+          </div>
+
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-background/10">
+            <div
+              className="h-full rounded-full bg-accent transition-[width] duration-500"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+function TrendingSkeleton() {
+  return (
+    <div
+      className="mt-8 flex gap-4 overflow-hidden pt-5 pb-3"
+      aria-busy="true"
+      aria-label="Loading trending products"
+    >
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div
+          key={index}
+          className="w-[300px] shrink-0 rounded-3xl border border-background/10 bg-background/[0.04] p-4"
+        >
+          <Skeleton className="mt-8 aspect-[16/10] w-full rounded-2xl bg-background/10" />
+          <div className="mt-4 space-y-3">
+            <Skeleton className="h-5 w-4/5 bg-background/10" />
+            <Skeleton className="h-4 w-24 bg-background/10" />
+            <Skeleton className="h-3 w-full bg-background/10" />
+            <Skeleton className="h-1.5 w-full rounded-full bg-background/10" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function TrendingSection({
+  id,
+  title,
+  description,
+  viewAllHref,
+  loading,
+  error,
+  products,
+  onRetry,
+}: {
+  id: string
+  title: string
+  description: string
+  viewAllHref: string
+  loading: boolean
+  error: string | null
+  products: HomepageProduct[]
+  onRetry: () => void
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const maxSales = Math.max(
+    0,
+    ...products.map((product) => product.totalSales ?? 0)
+  )
+
+  const scrollByCard = (direction: number) => {
+    scrollRef.current?.scrollBy({ left: direction * 316, behavior: "smooth" })
+  }
+
+  return (
+    <section
+      aria-labelledby={`${id}-heading`}
+      className="section-y relative overflow-hidden"
+    >
+      <div className="container">
+        <div className="relative overflow-hidden rounded-3xl bg-foreground px-5 py-10 text-background shadow-[0_30px_70px_-40px_rgba(20,18,43,0.8)] sm:px-8 sm:py-12 lg:px-12">
+          <TrendingHeader
+            id={id}
+            title={title}
+            description={description}
+            viewAllHref={viewAllHref}
+            onScroll={scrollByCard}
+          />
+
+          {loading ? (
+            <TrendingSkeleton />
+          ) : error ? (
+            <div
+              role="alert"
+              className="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-accent/25 bg-background/5 p-8 text-center"
+            >
+              <div className="flex size-12 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+                <CircleAlert className="size-6" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="font-semibold text-background">
+                  Could not load {title.toLowerCase()}
+                </p>
+                <p className="mt-1 text-sm text-background/65">{error}</p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onRetry}
+              >
+                <RefreshCw data-icon="inline-start" aria-hidden="true" />
+                Try again
+              </Button>
+            </div>
+          ) : products.length > 0 ? (
+            <div
+              ref={scrollRef}
+              className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pt-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {products.map((product, index) => (
+                <Reveal
+                  key={product.id}
+                  delay={Math.min(index, 5) * 0.06}
+                  className="w-[300px] shrink-0 snap-start"
+                >
+                  <TrendingCard
+                    product={product}
+                    rank={index + 1}
+                    maxSales={maxSales}
+                  />
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-dashed border-background/15 bg-background/[0.04] px-6 py-14 text-center">
+              <div className="flex size-14 items-center justify-center rounded-2xl bg-highlight/15 text-highlight">
+                <PackageSearch className="size-7" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="text-xl text-background">
+                  No {title.toLowerCase()} yet
+                </h3>
+                <p className="mx-auto mt-1 max-w-sm text-sm text-background/60">
+                  Popular approved products will appear here once buyers start
+                  purchasing them.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function HomeProductSection({
   id,
   title,
   description,
   endpoint,
   viewAllHref,
-  viewAllLabel,
   variant = "featured",
   maxItems,
 }: HomeProductSectionProps) {
@@ -411,7 +637,6 @@ export function HomeProductSection({
   const products = hasData ? dataState.products : []
   const error = errorState?.key === requestKey ? errorState.message : null
   const loading = !hasData && error === null
-  const isTrending = variant === "trending"
 
   useEffect(() => {
     let cancelled = false
@@ -438,92 +663,42 @@ export function HomeProductSection({
   const visibleProducts =
     typeof maxItems === "number" ? products.slice(0, maxItems) : products
 
-  if (!isTrending) {
+  if (variant === "trending") {
     return (
-      <section
-        aria-labelledby={`${id}-heading`}
-        className={cn("section-y relative overflow-hidden")}
-      >
-        <div className="container">
-          <Reveal>
-            <SpotlightHeader
-              id={id}
-              title={title}
-              description={description}
-              viewAllHref={viewAllHref}
-            />
-          </Reveal>
-
-          {loading ? (
-            <Reveal delay={0.05}>
-              <SpotlightSkeleton />
-            </Reveal>
-          ) : error ? (
-            <Reveal className="mt-10" delay={0.05}>
-              <div
-                role="alert"
-                className="flex flex-col items-center gap-3 rounded-3xl border border-destructive/20 bg-destructive/5 p-8 text-center shadow-sm"
-              >
-                <div className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
-                  <CircleAlert className="size-6" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="font-semibold text-foreground">
-                    Could not load {title.toLowerCase()}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">{error}</p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setReloadKey((key) => key + 1)}
-                >
-                  <RefreshCw data-icon="inline-start" aria-hidden="true" />
-                  Try again
-                </Button>
-              </div>
-            </Reveal>
-          ) : visibleProducts.length > 0 ? (
-            <SpotlightLayout products={visibleProducts} />
-          ) : (
-            <Reveal className="mt-10" delay={0.05}>
-              <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border bg-card px-6 py-14 text-center shadow-sm">
-                <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                  <PackageSearch className="size-7" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="text-xl">No {title.toLowerCase()} yet</h3>
-                  <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-                    New approved products will appear here once creators
-                    publish them.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          )}
-        </div>
-      </section>
+      <TrendingSection
+        id={id}
+        title={title}
+        description={description}
+        viewAllHref={viewAllHref}
+        loading={loading}
+        error={error}
+        products={visibleProducts}
+        onRetry={() => setReloadKey((key) => key + 1)}
+      />
     )
   }
 
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className="section-y relative overflow-hidden border-y border-border/70 bg-secondary/40"
+      className="section-y relative overflow-hidden"
     >
       <div className="container">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 id={`${id}-heading`}>{title}</h2>
-          <p className="mt-4 text-base text-muted-foreground sm:text-lg">
-            {description}
-          </p>
+        <Reveal>
+          <SpotlightHeader
+            id={id}
+            title={title}
+            description={description}
+            viewAllHref={viewAllHref}
+          />
         </Reveal>
 
-        <Reveal className="mt-12 lg:mt-14" delay={0.05}>
-          {loading ? (
-            <ProductGridSkeleton variant={variant} />
-          ) : error ? (
+        {loading ? (
+          <Reveal delay={0.05}>
+            <SpotlightSkeleton />
+          </Reveal>
+        ) : error ? (
+          <Reveal className="mt-10" delay={0.05}>
             <div
               role="alert"
               className="flex flex-col items-center gap-3 rounded-3xl border border-destructive/20 bg-destructive/5 p-8 text-center shadow-sm"
@@ -547,35 +722,11 @@ export function HomeProductSection({
                 Try again
               </Button>
             </div>
-          ) : visibleProducts.length > 0 ? (
-            <>
-              <div className={getGridClass(variant, visibleProducts.length)}>
-                {visibleProducts.map((product) => (
-                  <div key={product.id} className="relative h-full">
-                    <ProductCard product={toCardProduct(product)} />
-
-                    <span className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-foreground/90 px-2.5 py-1 text-[11px] font-semibold text-background shadow-sm">
-                      <TrendingUp className="size-3.5" aria-hidden="true" />
-                      {(product.totalSales ?? 0) > 0
-                        ? `${product.totalSales} sold`
-                        : "Trending"}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-10 flex justify-center">
-                <Button
-                  variant="outline"
-                  render={<Link href={viewAllHref} />}
-                  nativeButton={false}
-                >
-                  {viewAllLabel}
-                  <ArrowRight data-icon="inline-end" aria-hidden="true" />
-                </Button>
-              </div>
-            </>
-          ) : (
+          </Reveal>
+        ) : visibleProducts.length > 0 ? (
+          <SpotlightLayout products={visibleProducts} />
+        ) : (
+          <Reveal className="mt-10" delay={0.05}>
             <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border bg-card px-6 py-14 text-center shadow-sm">
               <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <PackageSearch className="size-7" aria-hidden="true" />
@@ -588,8 +739,8 @@ export function HomeProductSection({
                 </p>
               </div>
             </div>
-          )}
-        </Reveal>
+          </Reveal>
+        )}
       </div>
     </section>
   )

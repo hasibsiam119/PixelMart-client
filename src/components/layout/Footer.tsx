@@ -26,11 +26,11 @@ const socialLinks = [
 ] as const
 
 const footerLinkClassName =
-  "rounded-sm text-sm text-background/70 transition-colors duration-200 outline-none hover:text-background focus-visible:text-background focus-visible:underline focus-visible:decoration-accent focus-visible:decoration-2 focus-visible:underline-offset-4"
+  "rounded-sm text-sm text-white/70 transition-colors duration-200 outline-none hover:text-white focus-visible:text-white focus-visible:underline focus-visible:decoration-accent focus-visible:decoration-2 focus-visible:underline-offset-4 focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-surface-dark dark:focus-visible:decoration-highlight dark:focus-visible:ring-offset-surface-dark-deep"
 
 function FooterHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="font-heading text-sm leading-6 font-semibold tracking-[0.16em] text-background uppercase">
+    <h2 className="font-heading text-sm leading-6 font-semibold tracking-[0.16em] text-white uppercase">
       {children}
     </h2>
   )
@@ -42,7 +42,7 @@ export function Footer() {
   const phoneHref = `tel:${contact.phone.replace(/[^\d+]/g, "")}`
 
   return (
-    <footer className="relative bg-foreground text-background">
+    <footer className="relative bg-surface-dark text-white dark:bg-surface-dark-deep">
       {/* Subtle brand accent along the top edge */}
       <div
         aria-hidden="true"
@@ -54,7 +54,7 @@ export function Footer() {
           {/* Column 1 — brand */}
           <Reveal>
             <Logo variant="light" />
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-background/70">
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/70">
               {siteConfig.description}
             </p>
           </Reveal>
@@ -90,7 +90,7 @@ export function Footer() {
               <li className="flex items-start gap-3">
                 <Mail
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-accent"
+                  className="mt-0.5 size-4 shrink-0 text-accent dark:text-highlight"
                 />
                 <a
                   href={`mailto:${contact.email}`}
@@ -102,7 +102,7 @@ export function Footer() {
               <li className="flex items-start gap-3">
                 <Phone
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-accent"
+                  className="mt-0.5 size-4 shrink-0 text-accent dark:text-highlight"
                 />
                 <a href={phoneHref} className={footerLinkClassName}>
                   {contact.phone}
@@ -111,9 +111,9 @@ export function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-accent"
+                  className="mt-0.5 size-4 shrink-0 text-accent dark:text-highlight"
                 />
-                <address className="text-sm leading-relaxed text-background/70 not-italic">
+                <address className="text-sm leading-relaxed text-white/70 not-italic">
                   {contact.address.street}
                   <br />
                   {contact.address.city}
@@ -139,7 +139,7 @@ export function Footer() {
                       })
                     }}
                     aria-label={`PixelMart on ${label}`}
-                    className="inline-flex size-10 items-center justify-center rounded-full border border-background/10 bg-background/5 text-background/75 transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+                    className="inline-flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-surface-dark dark:focus-visible:ring-offset-surface-dark-deep"
                   >
                     <Icon className="size-4.5" />
                   </a>
@@ -151,8 +151,8 @@ export function Footer() {
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-background/10">
-        <div className="container flex flex-col gap-3 py-6 text-sm text-background/60 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-t border-white/10">
+        <div className="container flex flex-col gap-3 py-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {siteConfig.name}. All rights reserved.
           </p>

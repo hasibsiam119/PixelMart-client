@@ -65,7 +65,7 @@ export function Logo({ variant = "dark", className }: LogoProps) {
       <span
         className={cn(
           "font-heading text-2xl leading-none font-bold tracking-tight",
-          variant === "light" ? "text-background" : "text-foreground"
+          variant === "light" ? "text-white" : "text-foreground"
         )}
       >
         PixelMart

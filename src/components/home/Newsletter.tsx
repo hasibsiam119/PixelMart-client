@@ -54,12 +54,12 @@ export function Newsletter() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="relative overflow-hidden rounded-3xl bg-foreground px-6 py-10 text-background shadow-xl sm:px-10 sm:py-12 lg:px-14 lg:py-16"
+          className="relative overflow-hidden rounded-3xl bg-surface-dark px-6 py-10 text-white shadow-xl dark:bg-linear-to-br dark:from-surface-dark-raised dark:to-surface-dark-glow dark:ring-1 dark:ring-white/10 sm:px-10 sm:py-12 lg:px-14 lg:py-16"
         >
           {/* Soft brand blobs + subtle dot pattern */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <div className="absolute -top-24 -right-20 size-72 rounded-full bg-primary/45 blur-3xl" />
-            <div className="absolute -bottom-28 -left-16 size-72 rounded-full bg-accent/30 blur-3xl" />
+            <div className="absolute -top-24 -right-20 size-72 rounded-full bg-primary/45 blur-3xl dark:bg-primary/25" />
+            <div className="absolute -bottom-28 -left-16 size-72 rounded-full bg-accent/30 blur-3xl dark:bg-accent/20" />
             <div
               className="absolute inset-0 opacity-25"
               style={{
@@ -77,13 +77,13 @@ export function Newsletter() {
           <div className="relative z-10 grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-12">
             {/* Left / top: badge, heading and subtext */}
             <div>
-              <span className="inline-flex items-center rounded-full bg-highlight px-3 py-1 text-xs font-semibold tracking-wide text-foreground uppercase">
+              <span className="inline-flex items-center rounded-full bg-highlight px-3 py-1 text-xs font-semibold tracking-wide text-surface-dark uppercase">
                 Newsletter
               </span>
-              <h2 id="newsletter-heading" className="mt-5 text-background">
+              <h2 id="newsletter-heading" className="mt-5 text-white">
                 Get fresh assets in your inbox
               </h2>
-              <p className="mt-3 max-w-lg text-sm leading-relaxed text-background/75 sm:text-base">
+              <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/70 sm:text-base">
                 New products, creator spotlights and exclusive deals. No spam,
                 unsubscribe any time.
               </p>
@@ -112,13 +112,13 @@ export function Newsletter() {
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? "newsletter-email-error" : undefined}
                   disabled={loading}
-                  className="h-12 flex-1 rounded-full border-background/20 bg-background/10 px-5 text-base text-background placeholder:text-background/50 focus-visible:border-highlight focus-visible:ring-highlight/30 aria-invalid:border-accent aria-invalid:ring-accent/25 md:text-base"
+                  className="h-12 flex-1 rounded-full border-white/20 bg-white/10 px-5 text-base text-white placeholder:text-white/60 focus-visible:border-highlight focus-visible:ring-highlight/30 aria-invalid:border-accent aria-invalid:ring-accent/25 dark:focus-visible:border-primary dark:focus-visible:ring-primary/60 md:text-base"
                 />
 
                 <Button
                   type="submit"
                   size="lg"
-                  className="h-12 shrink-0 px-6"
+                  className="h-12 shrink-0 px-6 dark:bg-[#6c47ff] dark:text-white dark:hover:bg-highlight dark:hover:text-surface-dark dark:focus-visible:ring-highlight/50"
                   disabled={loading}
                 >
                   {loading ? (
@@ -142,11 +142,11 @@ export function Newsletter() {
                 </p>
               ) : null}
 
-              <p className="mt-3 text-xs text-background/65 sm:text-sm">
+              <p className="mt-3 text-xs text-white/60 sm:text-sm">
                 We respect your privacy. Read our{" "}
                 <Link
                   href="/privacy-policy"
-                  className="rounded-sm font-semibold text-background underline decoration-highlight decoration-2 underline-offset-4 transition-colors outline-none hover:text-highlight focus-visible:ring-2 focus-visible:ring-highlight"
+                  className="rounded-sm font-semibold text-white underline decoration-highlight decoration-2 underline-offset-4 transition-colors outline-none hover:text-highlight focus-visible:ring-2 focus-visible:ring-highlight"
                 >
                   Privacy Policy
                 </Link>

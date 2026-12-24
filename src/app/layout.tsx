@@ -5,6 +5,7 @@ import { Toaster } from "sonner"
 import "./globals.css"
 import { ThemeProvider } from "@/components/shared/ThemeProvider"
 import { cn } from "@/lib/utils"
+import Chatbot from "@/components/chatbot"
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -46,6 +47,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
+            <Chatbot />
           <Toaster position="bottom-right" theme="system" />
         </ThemeProvider>
       </body>

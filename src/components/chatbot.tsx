@@ -13,12 +13,14 @@ type ChatApiResponse = {
 };
 
 const DEFAULT_ERROR = "Something went wrong, please try again.";
+const REQUEST_TIMEOUT_MS = 35000;
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [failedMessage, setFailedMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
@@ -27,33 +29,42 @@ export default function Chatbot() {
   ]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const isSendingRef = useRef(false);
 
   // নতুন message এলে chat window-এর সর্বশেষ message-এ scroll করবে
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading, error]);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const text = input.trim();
+  const sendMessage = async (rawText: string, isRetry = false) => {
+    const text = rawText.trim();
+    if (!text || isSendingRef.current) return;
 
-    if (!text || isLoading) return;
+    const conversation: ChatMessage[] = isRetry
+      ? messages
+      : [...messages, { role: "user", content: text }];
 
-    const nextMessages: ChatMessage[] = [
-      ...messages,
-      { role: "user", content: text },
-    ];
-
-    setMessages(nextMessages);
-    setInput("");
+    isSendingRef.current = true;
+    if (!isRetry) {
+      setMessages(conversation);
+      setInput("");
+    }
     setError("");
     setIsLoading(true);
+
+    const controller = new AbortController();
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, REQUEST_TIMEOUT_MS);
 
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages }),
+        body: JSON.stringify({ messages: conversation }),
+        signal: controller.signal,
       });
 
       const rawBody = await response.text();
@@ -74,24 +85,39 @@ export default function Chatbot() {
             ? data.error.trim()
             : DEFAULT_ERROR
         );
+        setFailedMessage(text);
         return;
       }
 
       if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
         setError(DEFAULT_ERROR);
+        setFailedMessage(text);
         return;
       }
 
       const reply = data.reply.trim();
+      setFailedMessage("");
       setMessages((previous) => [
         ...previous,
         { role: "assistant", content: reply },
       ]);
     } catch {
-      setError(DEFAULT_ERROR);
+      setError(
+        timedOut
+          ? "The assistant took too long to respond. Please try again."
+          : DEFAULT_ERROR
+      );
+      setFailedMessage(text);
     } finally {
+      clearTimeout(timeoutId);
+      isSendingRef.current = false;
       setIsLoading(false);
     }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await sendMessage(input);
   };
 
   return (
@@ -147,7 +173,16 @@ export default function Chatbot() {
                 role="alert"
                 className="max-w-[85%] rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground"
               >
-                {error}
+                <p>{error}</p>
+                {failedMessage && !isLoading && (
+                  <button
+                    type="button"
+                    onClick={() => void sendMessage(failedMessage, true)}
+                    className="mt-1 text-xs font-medium underline underline-offset-2 transition-colors hover:text-foreground"
+                  >
+                    Try again
+                  </button>
+                )}
               </div>
             )}
             <div ref={messagesEndRef} />

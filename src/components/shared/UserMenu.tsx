@@ -7,8 +7,12 @@ import {
   House,
   LayoutDashboard,
   LogOut,
+  Monitor,
+  Moon,
+  Sun,
   UserRound,
 } from "lucide-react"
+import { useTheme } from "next-themes"
 import { toast } from "sonner"
 
 import {
@@ -16,11 +20,16 @@ import {
   roleBadgeClasses,
   roleLabels,
 } from "@/components/dashboard/navConfig"
+import { useMounted } from "@/components/shared/ThemeToggle"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -34,6 +43,12 @@ type SessionUser = {
   role?: string
 }
 
+const THEME_OPTIONS = [
+  { value: "light", label: "Light", Icon: Sun },
+  { value: "dark", label: "Dark", Icon: Moon },
+  { value: "system", label: "System", Icon: Monitor },
+] as const
+
 type UserMenuProps = {
   /** Show the "Home" item — only needed inside the dashboard. */
   showHome?: boolean
@@ -46,6 +61,8 @@ type UserMenuProps = {
 export function UserMenu({ showHome = false }: UserMenuProps) {
   const router = useRouter()
   const { data: session } = authClient.useSession()
+  const { theme, setTheme } = useTheme()
+  const mounted = useMounted()
 
   const user = session?.user as unknown as SessionUser | undefined
   const role = resolveDashboardRole(user?.role)
@@ -139,6 +156,28 @@ export function UserMenu({ showHome = false }: UserMenuProps) {
             Home
           </DropdownMenuItem>
         ) : null}
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Theme</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={mounted ? theme : undefined}
+            onValueChange={(value) => setTheme(value)}
+          >
+            {THEME_OPTIONS.map(({ value, label, Icon }) => (
+              <DropdownMenuRadioItem
+                key={value}
+                value={value}
+                closeOnClick={false}
+                className="cursor-pointer gap-2 py-1.5"
+              >
+                <Icon className="size-4" aria-hidden="true" />
+                {label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
 

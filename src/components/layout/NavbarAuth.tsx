@@ -10,6 +10,7 @@ import {
   roleBadgeClasses,
   roleLabels,
 } from "@/components/dashboard/navConfig"
+import { ThemeToggleButton } from "@/components/shared/ThemeToggle"
 import { UserMenu } from "@/components/shared/UserMenu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -61,15 +62,19 @@ function GuestActions({
         stacked && "flex-col items-stretch gap-3"
       )}
     >
-      <Button
-        variant="outline"
-        size={stacked ? "lg" : "default"}
-        render={<Link href="/login" />}
-        nativeButton={false}
-        onClick={onNavigate}
-      >
-        Login
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size={stacked ? "lg" : "default"}
+          className={stacked ? "flex-1" : undefined}
+          render={<Link href="/login" />}
+          nativeButton={false}
+          onClick={onNavigate}
+        >
+          Login
+        </Button>
+        <ThemeToggleButton size={stacked ? "icon-lg" : "icon"} />
+      </div>
       <Button
         size={stacked ? "lg" : "default"}
         render={<Link href="/register" />}

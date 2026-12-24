@@ -21,6 +21,27 @@ export function formatDate(value?: string | null): string {
   })
 }
 
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+]
+
+/** "2026-12" -> "Dec" */
+export function formatMonth(value: string): string {
+  const month = Number(value.split("-")[1])
+  return MONTH_NAMES[month - 1] ?? value
+}
+
 export function formatFileSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 KB"
 

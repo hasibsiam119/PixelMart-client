@@ -9,6 +9,8 @@ type StatCardProps = {
   icon: LucideIcon
   /** Show a skeleton in place of the value while data loads. */
   loading?: boolean
+  /** Small line under the value, e.g. a breakdown. */
+  subtext?: string
   className?: string
 }
 
@@ -18,6 +20,7 @@ export function StatCard({
   value,
   icon: Icon,
   loading = false,
+  subtext,
   className,
 }: StatCardProps) {
   return (
@@ -38,6 +41,10 @@ export function StatCard({
               {value}
             </p>
           )}
+
+          {!loading && subtext ? (
+            <p className="mt-2 text-xs text-muted-foreground">{subtext}</p>
+          ) : null}
         </div>
 
         <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">

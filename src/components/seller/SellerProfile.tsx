@@ -56,6 +56,7 @@ export function SellerProfile({ sellerId }: { sellerId: string }) {
     key: string
     message: string
   } | null>(null)
+  const [productTotal, setProductTotal] = useState<number | null>(null)
 
   const hasSeller = sellerState?.key === requestKey
   const seller = hasSeller ? sellerState.seller : null
@@ -221,10 +222,12 @@ export function SellerProfile({ sellerId }: { sellerId: string }) {
             ) : null}
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Button render={<Link href="/explore" />} nativeButton={false}>
-                <Store data-icon="inline-start" aria-hidden="true" />
-                Browse Products
-              </Button>
+              {productTotal !== 0 ? (
+                <Button render={<a href="#products" />} nativeButton={false}>
+                  <Store data-icon="inline-start" aria-hidden="true" />
+                  Browse Products
+                </Button>
+              ) : null}
               {portfolio ? (
                 <Button
                   variant="outline"
@@ -245,7 +248,11 @@ export function SellerProfile({ sellerId }: { sellerId: string }) {
           </div>
         </Reveal>
 
-        <SellerProducts sellerId={sellerId} sellerName={displayName} />
+        <SellerProducts
+          sellerId={sellerId}
+          sellerName={displayName}
+          onTotalChange={setProductTotal}
+        />
       </div>
     </section>
   )

@@ -337,10 +337,10 @@ function TrendingHeader({
             <Flame className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <h2 id={`${id}-heading`} className="text-background">
+            <h2 id={`${id}-heading`} className="text-white">
               {title}
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-background/65 sm:text-base">
+            <p className="mt-2 max-w-xl text-sm text-white/70 sm:text-base">
               {description}
             </p>
           </div>
@@ -351,7 +351,7 @@ function TrendingHeader({
             type="button"
             onClick={() => onScroll(-1)}
             aria-label="Scroll trending products left"
-            className="hidden size-9 items-center justify-center rounded-full border border-background/15 bg-background/5 text-background transition-colors hover:border-highlight hover:text-highlight focus-visible:ring-3 focus-visible:ring-highlight/50 focus-visible:outline-none md:inline-flex"
+            className="hidden size-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:border-highlight hover:text-highlight focus-visible:ring-3 focus-visible:ring-highlight/50 focus-visible:outline-none dark:border-white/10 dark:bg-white/10 dark:hover:ring-2 dark:hover:ring-highlight/60 md:inline-flex"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
           </button>
@@ -359,13 +359,13 @@ function TrendingHeader({
             type="button"
             onClick={() => onScroll(1)}
             aria-label="Scroll trending products right"
-            className="hidden size-9 items-center justify-center rounded-full border border-background/15 bg-background/5 text-background transition-colors hover:border-highlight hover:text-highlight focus-visible:ring-3 focus-visible:ring-highlight/50 focus-visible:outline-none md:inline-flex"
+            className="hidden size-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:border-highlight hover:text-highlight focus-visible:ring-3 focus-visible:ring-highlight/50 focus-visible:outline-none dark:border-white/10 dark:bg-white/10 dark:hover:ring-2 dark:hover:ring-highlight/60 md:inline-flex"
           >
             <ChevronRight className="size-4" aria-hidden="true" />
           </button>
           <Link
             href={viewAllHref}
-            className="group inline-flex items-center gap-1.5 rounded-full border border-background/15 bg-background/5 px-4 py-2 text-sm font-semibold text-background transition-colors hover:border-highlight hover:text-highlight focus-visible:ring-3 focus-visible:ring-highlight/50 focus-visible:outline-none"
+            className="group inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-highlight hover:text-highlight focus-visible:ring-3 focus-visible:ring-highlight/50 focus-visible:outline-none dark:border-white/30 dark:bg-transparent"
           >
             View all
             <ArrowRight
@@ -398,18 +398,17 @@ function TrendingCard({
   return (
     <Link
       href={productHref(product)}
-      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-background/10 bg-background/[0.04] p-4 text-background transition-all duration-300 outline-none hover:-translate-y-1 hover:border-highlight hover:bg-background/[0.07] focus-visible:ring-3 focus-visible:ring-highlight/50"
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-4 text-white transition-all duration-300 outline-none hover:-translate-y-1 hover:border-highlight hover:bg-white/[0.07] focus-visible:ring-3 focus-visible:ring-highlight/50 dark:bg-surface-dark-card dark:hover:bg-surface-dark-card"
     >
       <div className="relative pt-8">
         <span
           aria-hidden="true"
-          style={{ WebkitTextStroke: "2px var(--highlight)" }}
-          className="pointer-events-none absolute top-0 left-2 font-heading text-7xl leading-none font-black text-transparent opacity-50 select-none"
+          className="pointer-events-none absolute top-0 left-2 font-heading text-7xl leading-none font-black text-transparent opacity-50 select-none [-webkit-text-stroke:2px_var(--highlight)] dark:opacity-100 dark:[-webkit-text-stroke:2px_#ffffff26]"
         >
           #{rank}
         </span>
 
-        <div className="relative z-10 aspect-[16/10] overflow-hidden rounded-2xl border border-background/10 bg-background/10">
+        <div className="relative z-10 aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 bg-white/10">
           {product.thumbnail ? (
             <Image
               src={product.thumbnail}
@@ -420,14 +419,14 @@ function TrendingCard({
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
           ) : (
-            <span className="flex h-full items-center justify-center text-background/40">
+            <span className="flex h-full items-center justify-center text-white/60">
               <ImageIcon className="size-8" aria-hidden="true" />
             </span>
           )}
         </div>
 
         {hasRating ? (
-          <span className="absolute top-11 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-foreground/85 px-2 py-1 text-[11px] font-semibold text-highlight backdrop-blur-sm">
+          <span className="absolute top-11 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-surface-dark/85 px-2 py-1 text-[11px] font-semibold text-highlight backdrop-blur-sm">
             <Star
               className="size-3 fill-highlight text-highlight"
               aria-hidden="true"
@@ -438,7 +437,7 @@ function TrendingCard({
       </div>
 
       <div className="mt-4 flex flex-1 flex-col">
-        <h3 className="line-clamp-2 text-lg leading-snug font-semibold text-background transition-colors duration-200 group-hover:text-highlight">
+        <h3 className="line-clamp-2 text-lg leading-snug font-semibold text-white transition-colors duration-200 group-hover:text-highlight">
           {product.name}
         </h3>
 
@@ -447,7 +446,7 @@ function TrendingCard({
             {formatPrice(price)}
           </span>
           {hasDiscount ? (
-            <span className="text-xs text-background/50 line-through">
+            <span className="text-xs text-white/60 line-through">
               {formatPrice(product.price)}
             </span>
           ) : null}
@@ -459,12 +458,12 @@ function TrendingCard({
               <Flame className="size-3.5" aria-hidden="true" />
               {sales.toLocaleString()} sold
             </span>
-            <span className="truncate text-background/55">
+            <span className="truncate text-white/70">
               {product.sellerName || "PixelMart seller"}
             </span>
           </div>
 
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-background/10">
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div
               className="h-full rounded-full bg-accent transition-[width] duration-500"
               style={{ width: `${progress}%` }}
@@ -486,14 +485,14 @@ function TrendingSkeleton() {
       {Array.from({ length: 4 }).map((_, index) => (
         <div
           key={index}
-          className="w-[300px] shrink-0 rounded-3xl border border-background/10 bg-background/[0.04] p-4"
+          className="w-[300px] shrink-0 rounded-3xl border border-white/10 bg-white/[0.04] p-4 dark:bg-surface-dark-card"
         >
-          <Skeleton className="mt-8 aspect-[16/10] w-full rounded-2xl bg-background/10" />
+          <Skeleton className="mt-8 aspect-[16/10] w-full rounded-2xl bg-white/10" />
           <div className="mt-4 space-y-3">
-            <Skeleton className="h-5 w-4/5 bg-background/10" />
-            <Skeleton className="h-4 w-24 bg-background/10" />
-            <Skeleton className="h-3 w-full bg-background/10" />
-            <Skeleton className="h-1.5 w-full rounded-full bg-background/10" />
+            <Skeleton className="h-5 w-4/5 bg-white/10" />
+            <Skeleton className="h-4 w-24 bg-white/10" />
+            <Skeleton className="h-3 w-full bg-white/10" />
+            <Skeleton className="h-1.5 w-full rounded-full bg-white/10" />
           </div>
         </div>
       ))}
@@ -536,7 +535,7 @@ function TrendingSection({
       className="section-y relative overflow-hidden"
     >
       <div className="container">
-        <div className="relative overflow-hidden rounded-3xl bg-foreground px-5 py-10 text-background shadow-[0_30px_70px_-40px_rgba(20,18,43,0.8)] sm:px-8 sm:py-12 lg:px-12">
+        <div className="relative overflow-hidden rounded-3xl bg-surface-dark px-5 py-10 text-white shadow-[0_30px_70px_-40px_rgba(20,18,43,0.8)] dark:bg-linear-to-br dark:from-surface-dark-panel dark:to-surface-dark-raised dark:ring-1 dark:ring-white/10 sm:px-8 sm:py-12 lg:px-12">
           <TrendingHeader
             id={id}
             title={title}
@@ -550,16 +549,16 @@ function TrendingSection({
           ) : error ? (
             <div
               role="alert"
-              className="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-accent/25 bg-background/5 p-8 text-center"
+              className="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-accent/25 bg-white/5 p-8 text-center"
             >
               <div className="flex size-12 items-center justify-center rounded-2xl bg-accent/15 text-accent">
                 <CircleAlert className="size-6" aria-hidden="true" />
               </div>
               <div>
-                <p className="font-semibold text-background">
+                <p className="font-semibold text-white">
                   Could not load {title.toLowerCase()}
                 </p>
-                <p className="mt-1 text-sm text-background/65">{error}</p>
+                <p className="mt-1 text-sm text-white/70">{error}</p>
               </div>
               <Button
                 type="button"
@@ -591,15 +590,15 @@ function TrendingSection({
               ))}
             </div>
           ) : (
-            <div className="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-dashed border-background/15 bg-background/[0.04] px-6 py-14 text-center">
+            <div className="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-dashed border-white/15 bg-white/[0.04] px-6 py-14 text-center">
               <div className="flex size-14 items-center justify-center rounded-2xl bg-highlight/15 text-highlight">
                 <PackageSearch className="size-7" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-xl text-background">
+                <h3 className="text-xl text-white">
                   No {title.toLowerCase()} yet
                 </h3>
-                <p className="mx-auto mt-1 max-w-sm text-sm text-background/60">
+                <p className="mx-auto mt-1 max-w-sm text-sm text-white/70">
                   Popular approved products will appear here once buyers start
                   purchasing them.
                 </p>

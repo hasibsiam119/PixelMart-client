@@ -8,6 +8,8 @@ export const mainNavItems: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Explore Products", href: "/explore" },
   { label: "Become a Seller", href: "/become-a-seller" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ]
 
 /** Quick links listed in the footer. */

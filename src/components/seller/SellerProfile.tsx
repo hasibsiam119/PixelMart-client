@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 
 import { Reveal } from "@/components/shared/Reveal"
+import { SellerProducts } from "@/components/seller/SellerProducts"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -243,6 +244,8 @@ export function SellerProfile({ sellerId }: { sellerId: string }) {
             </div>
           </div>
         </Reveal>
+
+        <SellerProducts sellerId={sellerId} sellerName={displayName} />
       </div>
     </section>
   )

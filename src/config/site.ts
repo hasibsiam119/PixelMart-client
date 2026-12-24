@@ -12,10 +12,10 @@ export const siteConfig = {
     },
   },
   social: {
-    facebook: "https://www.facebook.com/pixelmart",
-    instagram: "https://www.instagram.com/pixelmart",
-    linkedin: "https://www.linkedin.com/company/pixelmart",
-    github: "https://github.com/pixelmart",
-    x: "https://x.com/pixelmart",
+    facebook: "#",
+    instagram: "#",
+    linkedin: "#",
+    github: "#",
+    x: "#",
   },
 } as const

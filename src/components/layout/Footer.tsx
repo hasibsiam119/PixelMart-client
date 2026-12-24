@@ -1,5 +1,8 @@
+"use client"
+
 import Link from "next/link"
 import { Mail, MapPin, Phone } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   FacebookIcon,
@@ -129,9 +132,13 @@ export function Footer() {
                 <li key={label}>
                   <a
                     href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`PixelMart on ${label} (opens in a new tab)`}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      toast(`${label} link coming soon`, {
+                        description: `PixelMart on ${label} will be available soon.`,
+                      })
+                    }}
+                    aria-label={`PixelMart on ${label}`}
                     className="inline-flex size-10 items-center justify-center rounded-full border border-background/10 bg-background/5 text-background/75 transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
                   >
                     <Icon className="size-4.5" />

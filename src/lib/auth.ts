@@ -17,10 +17,9 @@ export const auth = betterAuth({
     },
     socialProviders: {
         google: {
-            clientId: process.env.GOOGLE_CLIENT_ID as string,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-             mapProfileToUser: () => ({ role: "buyer" }),
-
+            clientId: (process.env.BETTER_AUTH_GOOGLE_CLIENT_ID ?? process.env.GOOGLE_CLIENT_ID) as string,
+            clientSecret: (process.env.BETTER_AUTH_GOOGLE_CLIENT_SECRET ?? process.env.GOOGLE_CLIENT_SECRET) as string,
+            mapProfileToUser: () => ({ role: "buyer" }),
         },
     },
     user: {

@@ -101,23 +101,24 @@
   --sidebar-ring: #6c47ff;
 }
 
-/* Dark tokens are ready for a later phase; the site ships light-first. */
 .dark {
-  --background: #0e0c1f;
-  --foreground: #faf8f5;
+  color-scheme: dark;
 
-  --card: #17142e;
-  --card-foreground: #faf8f5;
-  --popover: #17142e;
-  --popover-foreground: #faf8f5;
+  --background: #0f0d1f;
+  --foreground: #f7f5ff;
+
+  --card: #1a1736;
+  --card-foreground: #f7f5ff;
+  --popover: #1a1736;
+  --popover-foreground: #f7f5ff;
 
   --primary: #9b85ff;
   --primary-foreground: #14122b;
 
-  --secondary: #221e40;
-  --secondary-foreground: #faf8f5;
+  --secondary: #242047;
+  --secondary-foreground: #f7f5ff;
 
-  --muted: #221e40;
+  --muted: #242047;
   --muted-foreground: #b3aecb;
 
   --accent: #ff7a5c;
@@ -125,8 +126,8 @@
 
   --destructive: #ff7a6b;
 
-  --border: rgb(250 248 245 / 12%);
-  --input: rgb(250 248 245 / 16%);
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 14%);
   --ring: #9b85ff;
 
   --highlight: #c6f432;
@@ -134,16 +135,16 @@
   --chart-1: #9b85ff;
   --chart-2: #ff7a5c;
   --chart-3: #c6f432;
-  --chart-4: #faf8f5;
+  --chart-4: #f7f5ff;
   --chart-5: #b3aecb;
 
-  --sidebar: #17142e;
-  --sidebar-foreground: #faf8f5;
+  --sidebar: #1a1736;
+  --sidebar-foreground: #f7f5ff;
   --sidebar-primary: #9b85ff;
   --sidebar-primary-foreground: #14122b;
-  --sidebar-accent: #221e40;
-  --sidebar-accent-foreground: #faf8f5;
-  --sidebar-border: rgb(250 248 245 / 12%);
+  --sidebar-accent: #242047;
+  --sidebar-accent-foreground: #f7f5ff;
+  --sidebar-border: rgb(255 255 255 / 10%);
   --sidebar-ring: #9b85ff;
 }
 

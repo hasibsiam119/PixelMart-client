@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google"
 import { Toaster } from "sonner"
 
 import "./globals.css"
+import { ThemeProvider } from "@/components/shared/ThemeProvider"
 import { cn } from "@/lib/utils"
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -34,11 +35,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={cn(plusJakartaSans.variable, spaceGrotesk.variable)}
     >
       <body>
-        {children}
-        <Toaster position="bottom-right" theme="light" />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster position="bottom-right" theme="system" />
+        </ThemeProvider>
       </body>
     </html>
   )

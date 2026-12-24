@@ -33,7 +33,7 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b border-border/70 bg-white/85 backdrop-blur-xl transition-shadow duration-300 supports-backdrop-filter:bg-white/75",
+        "sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl transition-shadow duration-300 supports-backdrop-filter:bg-background/75",
         scrolled && "shadow-[0_12px_32px_-20px_rgba(20,18,43,0.35)]"
       )}
     >

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
 
+import { getAuthenticatedUserId } from "@/lib/server-auth"
+
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5 MB
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"]
 
@@ -15,6 +17,13 @@ type ImgbbResponse = {
 }
 
 export async function POST(request: Request) {
+  if (!(await getAuthenticatedUserId(request))) {
+    return NextResponse.json(
+      { error: "Please log in to upload an image." },
+      { status: 401 }
+    )
+  }
+
   const apiKey = process.env.IMGBB_API_KEY
 
   if (!apiKey) {

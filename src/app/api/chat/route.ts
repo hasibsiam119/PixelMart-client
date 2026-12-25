@@ -1,9 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
 
 import { WEBSITE_CONTEXT } from "../../../lib/ai/website-context";
-import { auth } from "@/lib/auth";
+import { getAuthenticatedUserId } from "@/lib/server-auth";
 
 // Gemini SDK runs on the Node.js runtime.
 export const runtime = "nodejs";
@@ -89,25 +88,10 @@ function redact(text: string, secret: string): string {
 
 export async function POST(request: Request) {
   try {
-    // Better Auth session check.
+    // Better Auth session cookie or bearer JWT check.
     if (process.env.CHATBOT_REQUIRE_AUTH === "true") {
-      let session;
-      try {
-        session = await auth.api.getSession({
-          headers: await headers(),
-        });
-      } catch (sessionError) {
-        console.error(
-          "Failed to verify chat session:",
-          sessionError instanceof Error ? sessionError.message : "Unknown error"
-        );
-        return NextResponse.json(
-          { error: "Unable to verify your session. Please try again." },
-          { status: 500 }
-        );
-      }
-
-      if (!session) {
+      const userId = await getAuthenticatedUserId(request);
+      if (!userId) {
         return NextResponse.json(
           { error: "Chatbot ব্যবহার করতে আগে login করুন।" },
           { status: 401 }

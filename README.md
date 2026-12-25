@@ -8,8 +8,8 @@ PixelMart lets creators publish and sell digital products such as website templa
 
 ## Live URLs
 
-- Client: [CLIENT_LIVE_URL]
-- Server API: [SERVER_LIVE_URL]
+- Client: https://pixel-mart-client-two.vercel.app/
+- Server API: https://pixel-mart-server-beta.vercel.app/
 
 ## Key Features
 

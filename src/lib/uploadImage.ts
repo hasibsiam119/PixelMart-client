@@ -1,14 +1,21 @@
 // Uploads a profile image to our own API route and returns the hosted URL.
+import { getAuthToken } from "@/lib/api"
 
 export async function uploadImage(file: File): Promise<string> {
   const formData = new FormData()
   formData.append("image", file)
+
+  const token = await getAuthToken()
+  if (!token) {
+    throw new Error("Please log in to upload an image.")
+  }
 
   let response: Response
 
   try {
     response = await fetch("/auth/upload-image", {
       method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
       body: formData,
     })
   } catch {

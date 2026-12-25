@@ -30,12 +30,23 @@ function isSafeCallbackUrl(value: string | null): value is string {
   )
 }
 
+const roleHome: Record<string, string> = {
+  admin: "/dashboard/admin",
+  seller: "/dashboard/seller",
+  buyer: "/dashboard/buyer",
+}
+
+function getRoleHome(role?: string): string {
+  return roleHome[role ?? ""] ?? "/dashboard"
+}
+
 export function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { data: session, isPending } = authClient.useSession()
 
-  const rawCallbackUrl = searchParams.get("callbackUrl")
+  const rawCallbackUrl =
+    searchParams.get("callbackUrl") ?? searchParams.get("redirect")
   const safeCallbackUrl = isSafeCallbackUrl(rawCallbackUrl)
     ? rawCallbackUrl
     : null
@@ -44,8 +55,8 @@ export function LoginForm() {
     ? `/register?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`
     : "/register"
 
-  // Google sign in goes back to the protected page, or the home page.
-  const googleCallbackURL = safeCallbackUrl ?? "/"
+  // Google sign in goes back to the protected page, or the role dashboard.
+  const googleCallbackURL = safeCallbackUrl ?? "/dashboard"
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -55,10 +66,13 @@ export function LoginForm() {
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
-  // Already signed in? Return to the protected page they came from, or home.
+  // Already signed in? Return to the protected page they came from, or their dashboard.
   useEffect(() => {
     if (!isPending && session && !isSubmitting) {
-      router.replace(safeCallbackUrl ?? "/")
+      const role = (
+        session.user as unknown as { role?: string } | undefined
+      )?.role
+      router.replace(safeCallbackUrl ?? getRoleHome(role))
     }
   }, [isPending, session, isSubmitting, router, safeCallbackUrl])
 
@@ -93,7 +107,7 @@ export function LoginForm() {
     setIsSubmitting(true)
 
     try {
-      const { error } = await authClient.signIn.email({
+      const { data, error } = await authClient.signIn.email({
         email: email.trim(),
         password,
       })
@@ -106,10 +120,12 @@ export function LoginForm() {
 
       toast.success("Welcome back!")
 
-      // Guests who clicked "Buy" return to the product page; otherwise home.
-      const destination = safeCallbackUrl ?? "/"
-      // Keep the loading state on while the redirect happens.
-      router.replace(destination)
+      // Guests who clicked "Buy" return to the product page; otherwise their
+      // role dashboard.
+      const role = (data?.user as { role?: string } | undefined)?.role
+      const destination = safeCallbackUrl ?? getRoleHome(role)
+      // Keep the loading state on while the refreshed page navigates.
+      window.location.replace(destination)
     } catch {
       toast.error("Something went wrong. Please try again.")
       setIsSubmitting(false)

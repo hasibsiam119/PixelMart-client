@@ -61,14 +61,15 @@ export function RegisterForm() {
   const searchParams = useSearchParams()
   const { data: session, isPending } = authClient.useSession()
 
-  const rawCallbackUrl = searchParams.get("callbackUrl")
+  const rawCallbackUrl =
+    searchParams.get("callbackUrl") ?? searchParams.get("redirect")
   const safeCallbackUrl = isSafeCallbackUrl(rawCallbackUrl)
     ? rawCallbackUrl
     : null
 
-  // After sign up, return to the product page if there is a safe callback,
-  // otherwise go to the buyer dashboard.
-  const redirectTarget = safeCallbackUrl ?? "/dashboard/buyer"
+  // After sign up, return to the page they came from if there is a safe
+  // callback, otherwise go to the home page.
+  const redirectTarget = safeCallbackUrl ?? "/"
   const loginHref = safeCallbackUrl
     ? `/login?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`
     : "/login"
@@ -221,19 +222,17 @@ export function RegisterForm() {
     setIsSubmitting(true)
 
     try {
-      // Upload the chosen file first, or use the pasted image link.
-      let imageUrl = photoLink.trim()
-      if (photoMode === "upload" && photoFile) {
-        imageUrl = await uploadImage(photoFile)
-      }
+      const usesUploadedPhoto = photoMode === "upload" && Boolean(photoFile)
+      const imageUrl = photoMode === "link" ? photoLink.trim() : ""
 
-      // New accounts always start as buyers.
+      // The upload route requires an authenticated session, so create the
+      // account first, then upload and attach the chosen profile photo.
       const signUpData = {
         name: name.trim(),
         email: email.trim(),
         password,
-        image: imageUrl,
         role: "buyer",
+        ...(usesUploadedPhoto ? {} : { image: imageUrl }),
       }
       const { error } = await authClient.signUp.email(signUpData)
 
@@ -245,9 +244,37 @@ export function RegisterForm() {
         return
       }
 
-      toast.success("Account created successfully! Welcome to PixelMart.")
-      // Keep the loading state on while the redirect happens.
-      router.replace(redirectTarget)
+      let photoUploadFailed = false
+      if (usesUploadedPhoto && photoFile) {
+        try {
+          const uploadedUrl = await uploadImage(photoFile)
+          const { error: updateError } = await authClient.updateUser({
+            image: uploadedUrl,
+          })
+          if (updateError) {
+            throw new Error(
+              updateError.message || "Could not save your profile photo."
+            )
+          }
+        } catch (uploadError) {
+          photoUploadFailed = true
+          toast.warning(
+            "Account created, but your profile photo could not be uploaded.",
+            {
+              description:
+                uploadError instanceof Error
+                  ? `${uploadError.message} You can add it later from Profile.`
+                  : "You can add it later from Profile.",
+            }
+          )
+        }
+      }
+
+      if (!photoUploadFailed) {
+        toast.success("Account created successfully! Welcome to PixelMart.")
+      }
+      // Keep the loading state on while the refreshed page navigates.
+      window.location.replace(redirectTarget)
     } catch (error) {
       const message =
         error instanceof Error

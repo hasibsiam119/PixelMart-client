@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { getAuthToken } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
+
 type ChatMessage = {
   role: "user" | "assistant";
   content: string;
@@ -16,6 +19,7 @@ const DEFAULT_ERROR = "Something went wrong, please try again.";
 const REQUEST_TIMEOUT_MS = 35000;
 
 export default function Chatbot() {
+  const { data: session } = authClient.useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -60,9 +64,13 @@ export default function Chatbot() {
     }, REQUEST_TIMEOUT_MS);
 
     try {
+      const token = session ? await getAuthToken() : null;
+      const headers = new Headers({ "Content-Type": "application/json" });
+      if (token) headers.set("Authorization", `Bearer ${token}`);
+
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ messages: conversation }),
         signal: controller.signal,
       });

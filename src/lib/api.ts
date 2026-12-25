@@ -46,6 +46,11 @@ async function getToken(forceRefresh = false): Promise<string | null> {
   }
 }
 
+/** Public access to the cached Better Auth JWT for same-origin routes. */
+export async function getAuthToken(forceRefresh = false): Promise<string | null> {
+  return getToken(forceRefresh)
+}
+
 /** Send a request with the bearer token and JSON headers. */
 function sendRequest(path: string, options: RequestInit, token: string) {
   const headers = new Headers(options.headers)

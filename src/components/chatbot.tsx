@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Headset } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 
 import { getAuthToken } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
@@ -21,6 +23,8 @@ const REQUEST_TIMEOUT_MS = 35000;
 export default function Chatbot() {
   const { data: session } = authClient.useSession();
   const [isOpen, setIsOpen] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -34,6 +38,8 @@ export default function Chatbot() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const isSendingRef = useRef(false);
+  const prefersReducedMotion = useReducedMotion();
+  const isExpanded = isHovered || isFocused;
 
   // নতুন message এলে chat window-এর সর্বশেষ message-এ scroll করবে
   useEffect(() => {
@@ -219,13 +225,44 @@ export default function Chatbot() {
         </section>
       )}
 
-      <button
+      <motion.button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="fixed right-4 bottom-4 z-50 rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground shadow-lg transition-colors outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary/50"
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") setIsHovered(true);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse") setIsHovered(false);
+        }}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        aria-label={isOpen ? "Close chat" : "Chat with AI"}
+        aria-expanded={isOpen}
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+        className="fixed right-4 bottom-4 z-50 flex h-14 min-w-14 items-center justify-center overflow-hidden rounded-full bg-primary px-4 text-primary-foreground shadow-lg shadow-primary/30 transition-colors outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        {isOpen ? "Close Chat" : "Chat with us"}
-      </button>
+        <Headset className="size-6 shrink-0" aria-hidden="true" />
+        <motion.span
+          initial={false}
+          animate={{
+            width: isExpanded ? "auto" : 0,
+            marginLeft: isExpanded ? 8 : 0,
+            opacity: isExpanded ? 1 : 0,
+          }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : {
+                  width: { type: "spring", stiffness: 420, damping: 34 },
+                  marginLeft: { type: "spring", stiffness: 420, damping: 34 },
+                  opacity: { duration: 0.18, ease: "easeOut" },
+                }
+          }
+          className="overflow-hidden text-sm font-medium whitespace-nowrap"
+        >
+          Chat with AI
+        </motion.span>
+      </motion.button>
     </>
   );
 }

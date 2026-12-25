@@ -21,11 +21,11 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "PixelMart — Digital Products Marketplace",
+    default: "PixelMart",
     template: "%s | PixelMart",
   },
   description:
-    "PixelMart is a multi-vendor marketplace where creators sell website templates, UI kits, source code, graphics, illustrations, e-books and presentation templates — ready to download instantly.",
+    "PixelMart is a multi-vendor marketplace where creators sell digital products such as website templates, UI kits, source code, graphics, illustrations and e-books.",
 }
 
 export default function RootLayout({
